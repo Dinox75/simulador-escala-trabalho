@@ -110,6 +110,7 @@
     .scales-layout { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 680px) {
+    html { scroll-padding-bottom: 80px; }
     .scales-active-panel { display: grid; }
     .scales-active-actions .button { min-height: 44px; }
     .scales-collection, .scales-create { padding: 14px; }
