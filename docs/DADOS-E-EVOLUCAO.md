@@ -1,49 +1,35 @@
 # Dados, privacidade e próximos passos
 
-Estado examinado em 22/10/2026. Esta nota técnica complementa a [Política de
-Privacidade pública](demo/privacidade.html) e os [Termos de Uso](demo/termos.html).
+Estado examinado em 24/10/2026. Esta nota complementa a [Política de Privacidade](demo/privacidade.html), os [Termos de Uso](demo/termos.html), a [matriz prevista para contas](PRIVACIDADE-CONTAS-PREVISTA.md) e o [estudo de infraestrutura](INFRAESTRUTURA-PILOTO.md).
 
 ## Fluxos atuais
 
 | Superfície | Entrada e persistência | Saída e exclusão |
 | --- | --- | --- |
-| Demo pública no GitHub Pages | O usuário digita nomes, ciclos, turnos, datas e horários. As **configurações salvas** ficam em `localStorage` sob `simulador_escala_demo_v014_local`; chaves antigas v0.13/v0.09 são lidas para preservar cadastros. O tema tem chave própria. Datas/horas de consulta ficam no estado da página. | Simulador, comparador, relatório, CSV/XLSX/PDF gerados localmente. Exclusão individual em Minhas escalas ou remoção dos dados do site no navegador. |
-| PWA offline | Service worker guarda somente o pacote estático de HTML, CSS, JS, ícones, manifesto e Lucide. | Limpar os dados do site remove também cache e escalas locais; atualizar o pacote não apaga `localStorage`. |
-| Backup web | `backup-core.js` valida JSON versão 1, até 512 KB e 200 escalas, com limites por tipo. O download é iniciado pelo usuário. A importação exige prévia e confirmação antes de substituir as escalas locais. | O arquivo fica onde o navegador o salvar. A exportação **não contém âncoras de data/hora**, dados da API nem o tema. |
-| API local e terminal | FastAPI só para uso local controlado; JSON é o repository padrão, PostgreSQL opcional por configuração. Sem autenticação nem isolamento por usuário. | Dados separados do navegador. A origem pública não consulta a API. Não expor escrita compartilhada na internet. |
-| Widget Android experimental | Seleção manual de arquivo de backup via seletor do sistema, validação e escolha de uma escala. O usuário informa data/hora de início. Apenas a seleção ativa vai para arquivo privado no diretório `noBackupFilesDir`. | Compacto e expandido mostram status e próxima mudança. Pode remover a seleção no app ou desinstalá-lo. Não lê o Chrome, não usa rede e não sincroniza. |
-| Hospedagem e contato | GitHub Pages recebe solicitações e [registra IP de visitantes para segurança](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages). Contato por e-mail processado pelo provedor de e-mail usado por cada parte. | O projeto não tem analytics próprio, anúncio, conta, push nem coleta de localização. Consultar a [declaração do GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) para o tratamento da hospedagem. |
+| Demo pública no GitHub Pages | Escalas locais em `localStorage` sob `simulador_escala_demo_v014_local`; chaves anteriores são lidas para preservar cadastros. Referências fixas confirmadas, consulta ativa, tema e preferência de calendário 3/7/mês usam chaves próprias. A consulta histórica escolhida não é substituída ao voltar ao app. | Simulador, comparador e relatório calculam no navegador. Excluir uma escala invalida a consulta ativa que dependa dela. Há controle para remover a consulta guardada sem apagar a escala. Nenhuma chamada à API local na origem pública. |
+| PWA offline | Service worker guarda HTML, CSS, JS, ícones, manifesto e outros recursos estáticos. Não intercepta respostas da API. | Atualização substitui o cache de código, sem limpar `localStorage`. Limpar os dados do site pelo navegador pode apagar escalas e consulta. |
+| Backup web | `backup-core.js` valida backups v1/v2 até 512 KB e 200 escalas, com limites por tipo. v2 guarda escalas locais e referências confirmadas, com identificação da configuração. Importação mostra prévia, trata consulta ativa incompatível e pede confirmação antes de substituir. | O arquivo baixado fica onde a pessoa o salvar. Backup **não inclui consulta ativa, preferência de calendário, tema nem catálogo da API local**. Arquivo inválido não substitui cadastros. |
+| API local e terminal | FastAPI para uso local controlado; JSON é padrão e PostgreSQL é opcional por configuração. Não há autenticação nem isolamento por usuário. Referências pessoais continuam no navegador. | Dados separados dos do navegador. Não expor operações de escrita na internet. |
+| Widget Android experimental | Importa manualmente backup v1 via seletor do sistema; valida a seleção e exige data/hora de início explícitas. A seleção ativa vai para arquivo privado em `noBackupFilesDir`. | Para transferir cadastros, exporte a opção **JSON v1 para widget**. O widget não lê automaticamente a PWA, não usa rede e não sincroniza. |
+| Hospedagem e contato | GitHub Pages recebe solicitações e [registra IP para segurança](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages). E-mail de contato é processado pelos provedores usados pelas partes. | O projeto não tem analytics próprio, anúncio, conta, push, chat ou coleta de localização. Consulte a [declaração do GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). |
 
-Nomes de escalas podem conter dados pessoais se a própria pessoa os inserir.
-Orientar participantes a usar nomes fictícios. Arquivos de backup e planilhas
-exportados podem sair do dispositivo por decisão de quem os compartilha.
+Nomes de escalas podem conter dados pessoais se a própria pessoa os inserir. Oriente participantes a usar nomes fictícios. Backups e planilhas exportados podem sair do dispositivo por decisão de quem os compartilha. Uma captura publicada do app foi produzida com dados fictícios em perfil temporário.
 
-## Próxima evolução, sem servidor nesta etapa
+## Evolução prevista, sem servidor nesta etapa
 
-| Etapa | Dependências e principal risco | Complexidade relativa |
-| --- | --- | --- |
-| Testar PWA/widget | Aparelhos pessoais, importação explícita, comparação dos mesmos casos de cálculo, fuso, relógio manual e economia de bateria. O widget não é instalável a partir do GitHub Pages. | Média |
-| Contas e sincronização | Backend com identidade, autenticação e autorização por usuário, isolamento dos registros, criptografia em trânsito, retenção, backup/restauração, exportação/exclusão, logs sem parâmetros de escala e resposta a incidentes. A API atual não pode receber escrita pública como está. | Alta |
-| Avisos direcionados e push | Dependem de contas/dispositivos vinculados, infraestrutura de entrega, opt-in, gestão de tokens, horários e consentimento, revisão de privacidade e bateria. | Alta |
-| Distribuição Android | Build assinado e reproduzível, testes em aparelhos reais, acessibilidade, política pública dentro do app, Data safety coerente com o APK, revisão das permissões e regras vigentes da Play. | Média/alta |
+| Etapa | Dependências e risco principal |
+| --- | --- |
+| Testar PWA/widget | Aparelhos pessoais, mesmo caso de cálculo entre plataformas, fuso/relógio, bateria e restauração de backup. O widget nativo não é instalado pelo GitHub Pages. |
+| Contas e sincronização | Identidade, autenticação e autorização por usuário/equipe, migração consentida, criptografia, retenção, exportação/exclusão, logs sem conteúdo de escala e resposta a incidentes. A API atual não pode receber escrita pública como está. |
+| Avisos e push | Contas e dispositivos vinculados, publicação de escala com histórico, destinatários autorizados, opt-in, revogação, regras de retenção e tratamento de abuso. |
+| Distribuição Android | Build assinado, testes em aparelhos reais, política no app, formulário de dados da loja coerente com o APK e revisão das permissões. |
 
-Atualizar a PWA pelo GitHub Pages e pelo service worker distribui **código e
-recursos estáticos**, não sincroniza os dados locais. O widget é atualizado
-pelo Android usando somente a escala que a pessoa transferiu. Nenhuma etapa
-acima implica contratação de hospedagem ou implementação de notificações agora.
+Um eventual domínio próprio cria outra origem para `localStorage` e service worker: a instalação atual e as escalas **não migram automaticamente**. Antes de mudar a URL, oferecer backup/restauração ou importação consentida para conta, testar com usuários e manter a origem antiga durante a transição.
 
-### Checklist antes de uma possível publicação na Play Store
+### Antes de uma possível publicação na Play Store
 
-- Hospedar política de privacidade pública, ativa, em URL não PDF; vinculá-la
-  no app e no cadastro da loja, com contato e descrição fiel das práticas.
-- Revisar o APK final, permissões, bibliotecas/SDKs e qualquer fluxo de dados
-  fora do dispositivo antes de responder ao formulário **Segurança dos dados**;
-  não reutilizar automaticamente a declaração desta PWA.
-- Testar exclusão, backup, validade do texto em português, acessibilidade,
-  atualizações e diferenças entre versões do Android; completar assinatura,
-  testes de instalação e exigências atuais da conta de desenvolvedor.
+- Hospedar política de privacidade pública e fiel ao APK; vinculá-la no app e na loja.
+- Revisar permissões, bibliotecas e qualquer fluxo externo antes de responder ao formulário de segurança dos dados; não reutilizar automaticamente a declaração desta PWA.
+- Testar exclusão, backup, acessibilidade, atualização e diferenças entre versões do Android; completar assinatura e requisitos atuais da conta de desenvolvedor.
 
-Fontes para requisitos futuros: [política de privacidade do Google Play](https://support.google.com/googleplay/android-developer/answer/10144311),
-[Data safety](https://support.google.com/googleplay/android-developer/answer/10787469),
-[atualização de widgets](https://developer.android.com/develop/ui/views/appwidgets/advanced)
-e [alarmes inexatos no Android](https://developer.android.com/develop/background-work/services/alarms).
+Fontes: [política do Google Play](https://support.google.com/googleplay/android-developer/answer/10144311), [segurança dos dados](https://support.google.com/googleplay/android-developer/answer/10787469) e [widgets Android](https://developer.android.com/develop/ui/views/appwidgets/advanced).

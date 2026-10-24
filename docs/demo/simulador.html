@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Planeje ciclos de trabalho no calendário mensal. Crie escalas neste navegador ou use a API FastAPI local opcional.">
-    <title>Mesa de turnos · Simulador v0.14.0</title>
+    <meta name="description" content="Consulte sua escala de trabalho em 3 dias, 7 dias ou no mês. Veja trabalho, folga, turnos e horários com a data de início fixa no seu dispositivo.">
+    <meta name="robots" content="noindex,follow">
+    <title>Minha escala | Simulador de Escala de Trabalho</title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="experience.css">
-    <script defer src="vendor/lucide-0.468.0.min.js"></script>
     <script defer src="calendar-core.js"></script>
     <script defer src="active-selection.js"></script>
     <script defer src="reference-core.js"></script>
@@ -21,18 +21,15 @@
 <body class="simulator-page">
     <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
     <header class="site-header" id="siteHeader">
-        <a class="brand" href="index.html" aria-label="Início do Simulador de Escala">
+        <a class="brand" href="simulador.html#consultar" aria-label="Início do aplicativo">
             <span class="brand-mark" aria-hidden="true">SE</span>
             <span><strong>Simulador de Escala</strong><small>Mesa de planejamento</small></span>
         </a>
         <nav class="nav-links" id="navLinks" aria-label="Navegação principal">
-            <a href="index.html">Início</a>
-            <a href="simulador.html#consultar">Ver minha escala</a>
-            <a href="simulador.html#configurar">Configurar</a>
+            <a href="../">Site</a>
+            <a href="simulador.html#consultar">Minha escala</a>
             <a href="simulador.html#minhas-escalas">Minhas escalas</a>
-            <a href="comparador.html">Comparar</a>
-            <a href="relatorio.html">Relatório</a>
-            <a href="dados.html">Dados locais</a>
+            <a href="mais.html">Mais</a>
         </nav>
         <div class="header-actions">
             <button class="icon-button" id="themeToggle" type="button" aria-label="Alternar tema claro ou escuro">◐</button>
@@ -40,13 +37,9 @@
         </div>
     </header>
     <main class="workbench" id="topo">
+        <span id="minhas-escalas" class="screen-anchor" aria-hidden="true"></span>
         <section class="workspace-heading">
-            <div><span class="mono-kicker">MINHA ESCALA</span><h1>Veja seus próximos turnos</h1><p>Comece com um modelo ou abra a consulta que você guardou neste dispositivo.</p></div>
-            <div class="api-connection" id="apiStatusCard" role="status" aria-live="polite">
-                <span class="api-dot" aria-hidden="true"></span>
-                <div><strong id="apiStatusText">Modo local no navegador</strong><small id="apiStatusDescription">A origem da demo define onde os dados são consultados.</small></div>
-                <button class="icon-button compact-icon" id="apiRefreshButton" type="button" aria-label="Testar conexão com a API">↻</button>
-            </div>
+            <div><span class="mono-kicker" id="workspaceKicker">CONSULTA PESSOAL</span><h1 id="workspaceTitle">Minha escala</h1><p id="workspaceIntro">Configure uma escala para ver sua situação. Nenhuma data de início foi presumida.</p></div>
         </section>
         <div class="planner-workspace" id="simulador">
             <aside class="planner-sidebar" aria-label="Configuração da escala">
@@ -54,8 +47,8 @@
                 <section class="control-section guide-panel" id="guideEntry">
                     <h2>O que você quer fazer?</h2>
                     <p id="activeScaleSummary" class="active-scale-summary"></p>
-                    <button class="button primary full" id="guideView" type="button">Ver minha escala</button>
-                    <button class="button quiet full" id="guideConfigure" type="button">Configurar uma escala</button>
+                    <button class="button quiet full" id="guideView" type="button" hidden>Ver minha escala</button>
+                    <button class="button primary full" id="guideConfigure" type="button">Configurar uma escala</button>
                     <button class="text-button" id="guideForget" type="button" hidden>Remover consulta guardada deste dispositivo</button>
                     <p id="activeActionFeedback" class="form-feedback" role="status" aria-live="polite"></p>
                     <p class="guide-help">Se você ainda não guardou uma consulta, escolha um modelo e informe quando o ciclo começou.</p>
@@ -110,53 +103,47 @@
                         </div>
                     </div>
                 </details>
-                <details class="saved-panel" id="savedScalesDisclosure">
-                    <summary id="minhas-escalas"><span>Minhas escalas</span><span class="saved-source-chip" id="savedScaleSourceShort">Neste navegador</span></summary>
-                    <div class="saved-panel-body">
-                        <p class="saved-source-note" id="savedScaleSourceNotice" aria-live="polite"></p>
-                        <p class="saved-source-note">As escalas deste navegador não são sincronizadas. <a class="text-link" href="dados.html">Fazer backup dos dados</a></p>
-                        <div class="saved-list" id="savedScalesList"></div>
-                        <form class="saved-form" id="savedScaleForm">
-                            <h3>Nova escala</h3>
-                            <label>Nome da escala<input id="savedName" type="text" placeholder="Ex.: Turno noturno A" required maxlength="80"></label>
-                            <label>Tipo<select id="savedType"><option value="ciclo_dias">Ciclo por dias</option><option value="ciclo_horas">Ciclo por horas</option><option value="turno_rotativo">Turno rotativo</option></select></label>
-                            <p class="guide-help">Neste dia acontece o primeiro turno mostrado abaixo. A sequência se repete a partir dele. Confira a prévia antes de salvar.</p>
-                            <div id="savedDynamicFields"></div>
-                            <button class="button quiet full" id="previewSavedScale" type="button">Conferir próximos dias</button>
-                            <div class="saved-reference-preview" id="savedReferencePreview" role="status" aria-live="polite"></div>
-                            <p class="form-feedback" id="savedScaleFeedback" aria-live="polite">Preencha os dados e salve a escala.</p>
-                            <button class="button quiet full" id="savedScaleSubmitButton" data-save-scale-button type="submit" disabled>Confirmar e salvar escala</button>
-                        </form>
-                        <button class="text-button" id="resetScalesButton" type="button">Atualizar lista da API local</button>
+                <details class="saved-panel connection-disclosure">
+                    <summary>Conexão e origem dos dados</summary>
+                    <div class="api-connection" id="apiStatusCard" role="status" aria-live="polite">
+                        <span class="api-dot" aria-hidden="true"></span>
+                        <div><strong id="apiStatusText">Dados neste navegador</strong><small id="apiStatusDescription">A origem da demo define onde os dados são consultados.</small></div>
+                        <button class="icon-button compact-icon" id="apiRefreshButton" type="button" aria-label="Testar conexão com a API local">↻</button>
                     </div>
                 </details>
             </aside>
             <section class="calendar-workspace" aria-label="Resultado e calendário mensal">
                 <div class="selected-day-panel" id="resultCard" aria-live="polite">
-                    <div class="selected-day-mark"><span class="mono-kicker">SITUAÇÃO CONSULTADA</span><h2 id="resultTitle">Escolha uma escala</h2><small id="resultMoment"></small></div>
+                    <div class="selected-day-mark"><span class="mono-kicker">SITUAÇÃO CONSULTADA</span><h2 id="resultTitle">Escolha uma escala</h2><small id="resultMoment"></small><small id="resultOrigin"></small></div>
                     <p id="resultDescription">Selecione um modelo e atualize o calendário. Depois, clique em outra data para consultar o ciclo.</p>
                     <div class="selected-periods" id="selectedPeriods" aria-label="Períodos dentro do dia"></div>
+                    <p class="next-change" id="resultNextChange"></p>
                 </div>
                 <section class="calendar-panel" aria-labelledby="calendarHeading">
                     <div class="calendar-toolbar">
-                        <div><span class="mono-kicker">VISÃO MENSAL</span><h2 id="calendarHeading"><span id="calendarMonth">Calendário</span></h2></div>
+                        <div><span class="mono-kicker">CALENDÁRIO</span><h2 id="calendarHeading"><span id="calendarMonth">Calendário</span></h2></div>
+                        <div class="calendar-view-buttons" id="calendarViewButtons" role="group" aria-label="Período do calendário">
+                            <button type="button" data-calendar-view="3" aria-pressed="false">3 dias</button>
+                            <button type="button" data-calendar-view="7" aria-pressed="true">7 dias</button>
+                            <button type="button" data-calendar-view="month" aria-pressed="false">Mês</button>
+                        </div>
                         <div class="calendar-nav" aria-label="Navegar pelo calendário">
-                            <button class="icon-button" id="calendarPrevious" type="button" aria-label="Mês anterior">‹</button>
-                            <button class="button quiet today-button" id="calendarToday" type="button">Consultar agora</button>
+                            <button class="icon-button" id="calendarPrevious" type="button" aria-label="Período anterior">‹</button>
+                            <button class="button quiet today-button" id="calendarToday" type="button">Hoje</button>
                             <button class="button quiet today-button" id="calendarStart" type="button">Ir ao início</button>
-                            <button class="icon-button" id="calendarNext" type="button" aria-label="Próximo mês">›</button>
+                            <button class="icon-button" id="calendarNext" type="button" aria-label="Próximo período">›</button>
                         </div>
                     </div>
                     <p class="calendar-context" id="calendarContext">Os dias são calculados a partir do início informado.</p>
-                    <p id="calendarEmpty" class="calendar-empty-guide">Informe o início real do ciclo para ver o calendário. Nenhuma situação foi calculada ainda.</p>
-                    <div class="calendar-grid" id="calendarGrid" role="grid" aria-label="Calendário mensal"></div>
+                    <p id="calendarEmpty" class="calendar-empty-guide">Nenhuma escala em uso. <a href="#configurar">Configurar uma escala</a> para ver o calendário, sem data presumida.</p>
+                    <div class="calendar-grid" id="calendarGrid" role="group" aria-label="Calendário de turnos"></div>
                     <div class="shift-legend" aria-label="Legenda do calendário">
-                        <span class="legend-work"><i data-lucide="briefcase-business"></i> Trabalho</span>
-                        <span class="legend-off"><i data-lucide="coffee"></i> Folga</span>
-                        <span class="legend-manha"><i data-lucide="sunrise"></i> Manhã</span>
-                        <span class="legend-tarde"><i data-lucide="sun"></i> Tarde</span>
-                        <span class="legend-noite"><i data-lucide="moon-star"></i> Noite</span>
-                        <span class="legend-selected"><i data-lucide="circle-dot"></i> Data consultada</span>
+                        <span class="legend-work">Trabalho</span>
+                        <span class="legend-off">Folga</span>
+                        <span class="legend-manha">Manhã</span>
+                        <span class="legend-tarde">Tarde</span>
+                        <span class="legend-noite">Noite</span>
+                        <span class="legend-selected">Data consultada</span>
                     </div>
                 </section>
                 <section class="cycle-strip" aria-labelledby="cycleBoardTitle">
@@ -169,6 +156,34 @@
                 </details>
             </section>
         </div>
+        <section class="scales-screen" id="scalesScreen" aria-labelledby="workspaceTitle" hidden>
+            <div class="scales-active-panel">
+                <div><span class="mono-kicker">CONSULTA GUARDADA</span><h2>Em uso neste dispositivo</h2><p id="scalesActiveSummary" role="status" aria-live="polite">Nenhuma consulta guardada.</p></div>
+                <div class="scales-active-actions"><a class="button quiet" href="simulador.html#consultar">Voltar à consulta</a><button class="button quiet" id="scalesCorrectStart" type="button" hidden>Corrigir data de início</button></div>
+            </div>
+            <div class="scales-layout" id="savedScalesDisclosure">
+                <section class="scales-collection" aria-labelledby="savedScalesTitle">
+                    <div class="scales-section-heading"><h2 id="savedScalesTitle">Escalas cadastradas</h2><span class="saved-source-chip" id="savedScaleSourceShort">Neste navegador</span></div>
+                    <p class="saved-source-note" id="savedScaleSourceNotice" aria-live="polite"></p>
+                    <p class="saved-source-note">As escalas deste navegador não são sincronizadas. <a class="text-link" href="dados.html">Fazer backup dos dados</a></p>
+                    <div class="saved-list" id="savedScalesList"></div>
+                    <button class="text-button" id="resetScalesButton" type="button">Atualizar lista da API local</button>
+                </section>
+                <section class="scales-create" aria-labelledby="savedScaleFormTitle">
+                    <form class="saved-form" id="savedScaleForm">
+                        <h2 id="savedScaleFormTitle">Nova escala</h2>
+                        <label>Nome da escala<input id="savedName" type="text" placeholder="Ex.: Turno noturno A" required maxlength="80"></label>
+                        <label>Tipo<select id="savedType"><option value="ciclo_dias">Ciclo por dias</option><option value="ciclo_horas">Ciclo por horas</option><option value="turno_rotativo">Turno rotativo</option></select></label>
+                        <p class="guide-help">Neste dia acontece o primeiro turno mostrado abaixo. A sequência se repete a partir dele. Confira a prévia antes de salvar.</p>
+                        <div id="savedDynamicFields"></div>
+                        <button class="button quiet full" id="previewSavedScale" type="button">Conferir próximos dias</button>
+                        <div class="saved-reference-preview" id="savedReferencePreview" role="status" aria-live="polite"></div>
+                        <p class="form-feedback" id="savedScaleFeedback" aria-live="polite">Preencha os dados e salve a escala.</p>
+                        <button class="button primary full" id="savedScaleSubmitButton" data-save-scale-button type="submit" disabled>Confirmar e salvar escala</button>
+                    </form>
+                </section>
+            </div>
+        </section>
     </main>
     <footer class="site-footer"><span>Simulador de Escala de Trabalho · demo v0.14.0</span><span>Escalas pessoais ficam no navegador; a API é local e demonstrativa.</span></footer>
 </body>

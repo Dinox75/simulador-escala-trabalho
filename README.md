@@ -99,6 +99,16 @@ O foco do projeto é transformar uma necessidade comum de consulta de escala em 
 
 ## 🚀 Versão atual
 
+### Site e início pessoal da PWA
+
+A [página pública](https://dinox75.github.io/simulador-escala-trabalho/) explica os usos reais e abre a [PWA](https://dinox75.github.io/simulador-escala-trabalho/demo/simulador.html). O endereço `demo/index.html` é apenas uma entrada para o aplicativo; a instalação continua iniciando em `demo/simulador.html`, com o mesmo identificador e escopo.
+
+No Início pessoal, uma consulta guardada mostra situação, próxima mudança e calendário imediatamente. Sem consulta, a tela pede uma configuração explícita. O calendário lembra neste dispositivo a vista de **3 dias, 7 dias ou mês**, navega por períodos e permite selecionar datas com mouse, toque ou teclado. A referência de início continua fixa ao navegar. Dias anteriores a ela são identificados como projeção; em 12x36, o detalhe distingue o instante consultado dos intervalos do dia. Em celular, **Início**, **Minhas escalas** e **Mais** dão acesso a configuração, comparador, relatório, backup e documentação. Equipe, conta e avisos não estão ativos.
+
+O site não envia escalas pessoais ao servidor. A preferência de vista usa uma chave própria em `localStorage`, fora dos backups v1/v2. A demo pública segue sem chamadas à API local; em servidor local, a API continua opcional. Para verificar localmente, execute `python -m http.server 8080 --directory docs` e abra `http://localhost:8080/` ou `/demo/simulador.html`. Para testes: `.\.venv\Scripts\python.exe -m pytest` e `.\.venv\Scripts\python.exe tests\browser\pwa-smoke.py` (Chrome pessoal disponível no sistema).
+
+O [inventário de dados](docs/DADOS-E-EVOLUCAO.md), o [plano previsto para contas](docs/PRIVACIDADE-CONTAS-PREVISTA.md), a [auditoria de descoberta](docs/SEO-E-DESCOBERTA.md), a [medição de desempenho](docs/DESEMPENHO-PWA.md) e o [estudo de infraestrutura/custos](docs/INFRAESTRUTURA-PILOTO.md) distinguem o produto atual das possibilidades futuras. Não há backend público autenticado, equipe compartilhada, chat, push nem domínio próprio nesta entrega.
+
 **Versão:** `v0.14.0 - Simulação de escalas salvas e demo pública sem backend`
 
 A demo pública em [GitHub Pages](https://dinox75.github.io/simulador-escala-trabalho/demo/) funciona sem instalar Python e sem iniciar a API. Modelos prontos e escalas personalizadas são calculados no navegador. Escalas criadas sem API ficam no `localStorage` daquele navegador e continuam disponíveis após recarregar a página. Esses dados não são enviados ao projeto.

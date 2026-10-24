@@ -29,6 +29,14 @@ const STORAGE_KEY = "simulador_escala_demo_v014_local";
 const ACTIVE_SELECTION_KEY = window.ScaleActiveSelection?.KEY || "simulador_escala_active_v1";
 const scaleReferences = window.ScaleReferences;
 const THEME_KEY = "simulador_escala_theme";
+const CALENDAR_VIEW_KEY = "simulador_escala_calendar_view_v1";
+
+function readCalendarView() {
+    try {
+        const value = localStorage.getItem(CALENDAR_VIEW_KEY);
+        return ["3", "7", "month"].includes(value) ? value : "7";
+    } catch { return "7"; }
+}
 
 const ESCALA_REAL_24_DIAS = [
     "Tarde", "Tarde", "Tarde",
@@ -106,6 +114,8 @@ const state = {
     savedPreviewSignature: null,
     scrollTicking: false,
     calendarView: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
+    calendarRange: readCalendarView(),
+    calendarWindowStart: window.ScaleCalendarCore?.viewStart(new Date(), "7") || new Date(),
     selectedModelId: null,
     simulatorRevision: 0,
     guide: { step: 0, flow: null, offStart: 6, active: null, queryMode: "now", restoredActive: false },
@@ -152,6 +162,7 @@ const elements = {
     calendarPrevious: $("#calendarPrevious"),
     calendarNext: $("#calendarNext"),
     calendarToday: $("#calendarToday"),
+    calendarViewButtons: $("#calendarViewButtons"),
     selectedPeriods: $("#selectedPeriods"),
     cycleSequence: $("#cycleSequence"),
     cycleBoardCaption: $("#cycleBoardCaption"),
@@ -406,6 +417,8 @@ function invalidateSimulatorResult() {
     elements.resultTitle.textContent = "Informe o início do ciclo";
     elements.resultDescription.textContent = "A consulta aparecerá depois que você conferir a data real de início.";
     $("#resultMoment").textContent = "";
+    $("#resultOrigin").textContent = "";
+    $("#resultNextChange").textContent = "";
     elements.calendarGrid.replaceChildren();
     elements.selectedPeriods.replaceChildren();
     elements.cycleSequence.replaceChildren();
@@ -479,8 +492,53 @@ function showActiveSummary() {
     summary.textContent = record
         ? `Guardada neste dispositivo: ${record.scale.nome} · início confirmado em ${record.scale.tipo === TIPO_CICLO_HORAS ? formatDateTime(parseDateTimeInput(record.start)) : formatDate(parseDateInput(record.start))}. Você pode corrigir esses dados.`
         : "Nenhuma consulta guardada ainda. Seus cadastros antigos continuam em Minhas escalas.";
+    const viewButton = $("#guideView");
+    const configureButton = $("#guideConfigure");
+    viewButton.hidden = !record;
+    configureButton.classList.toggle("primary", !record);
+    configureButton.classList.toggle("quiet", Boolean(record));
+    configureButton.textContent = record ? "Configurar outra escala" : "Configurar uma escala";
     $("#guideForget").hidden = !record;
     $("#guideForgetReview").hidden = !record;
+    const scalesSummary = $("#scalesActiveSummary");
+    if (scalesSummary) scalesSummary.textContent = record
+        ? `${record.scale.nome} · início em ${record.scale.tipo === TIPO_CICLO_HORAS ? formatDateTime(parseDateTimeInput(record.start)) : formatDate(parseDateInput(record.start))} · ${record.source === "api" ? "definição da API local" : "dados neste navegador"}.`
+        : "Nenhuma consulta em uso. Cadastre ou aplique uma escala abaixo.";
+    if ($("#scalesCorrectStart")) $("#scalesCorrectStart").hidden = !record;
+    if (elements.savedScalesList) renderSavedScales();
+    updateSimulatorHeading();
+}
+
+function updateSimulatorHeading() {
+    const heading = $("#workspaceTitle");
+    const intro = $("#workspaceIntro");
+    if (!heading || !intro) return;
+    if (window.location.hash === "#minhas-escalas") {
+        $("#workspaceKicker").textContent = "ESCALAS E REFERÊNCIAS";
+        heading.textContent = "Minhas escalas";
+        intro.textContent = "Veja o que está em uso, corrija a data de início ou cadastre uma escala.";
+    } else if (window.location.hash === "#configurar") {
+        $("#workspaceKicker").textContent = "CONFIGURAÇÃO PESSOAL";
+        heading.textContent = "Configure sua escala";
+        intro.textContent = "Escolha uma sequência, informe o início real e confira a prévia antes de guardar.";
+    } else {
+        $("#workspaceKicker").textContent = "CONSULTA PESSOAL";
+        heading.textContent = "Minha escala";
+        intro.textContent = state.guide.active
+            ? "Sua situação atual e o calendário estão prontos para consulta."
+            : "Configure uma escala para ver sua situação. Nenhuma data de início foi presumida.";
+    }
+}
+
+function updateSimulatorScreen() {
+    const scales = window.location.hash === "#minhas-escalas";
+    document.body.classList.toggle("show-scales-screen", scales);
+    const screen = $("#scalesScreen");
+    if (screen) screen.hidden = !scales;
+    const workspace = $("#simulador");
+    if (workspace) workspace.hidden = scales;
+    updateSimulatorHeading();
+    configureActiveNavigation();
 }
 
 function clearActiveSelection() {
@@ -504,12 +562,13 @@ function forgetConfirmedSelection() {
     }
 }
 
-function restoreConfirmedSelection() {
+function restoreConfirmedSelection(simulate = true) {
     const record = state.guide.active;
     if (!record) { setGuideStep(1); return; }
     state.guide.flow = record.flow;
     state.guide.restoredActive = true;
     state.guide.queryMode = "now";
+    focusCalendarOn(new Date());
     state.guide.offStart = Number.isInteger(record.offStart) ? record.offStart : 6;
     state.selectedType = record.scale.tipo;
     state.selectedModelId = record.modelId || null;
@@ -536,7 +595,7 @@ function restoreConfirmedSelection() {
     renderAlternativeWeek();
     renderModelButtons();
     setGuideStep(2);
-    if (validateSimulatorForm()) elements.simulatorForm.requestSubmit();
+    if (simulate && validateSimulatorForm()) elements.simulatorForm.requestSubmit();
 }
 
 function saveConfirmedSelection() {
@@ -788,8 +847,34 @@ function consultNow(moveCalendar = true) {
     } else {
         $("#queryDate").value = dateInputValue(now);
     }
-    if (moveCalendar) state.calendarView = new Date(now.getFullYear(), now.getMonth(), 1);
+    if (moveCalendar) focusCalendarOn(now);
     elements.simulatorForm.requestSubmit();
+}
+
+function focusCalendarOn(date) {
+    state.calendarView = window.ScaleCalendarCore.viewStart(date, "month");
+    state.calendarWindowStart = window.ScaleCalendarCore.viewStart(date, state.calendarRange);
+}
+
+function selectCalendarView(view) {
+    if (!["3", "7", "month"].includes(view)) return;
+    state.calendarRange = view;
+    try { localStorage.setItem(CALENDAR_VIEW_KEY, view); }
+    catch { /* A escolha funciona nesta sessão mesmo se o armazenamento estiver bloqueado. */ }
+    const spec = document.body.dataset.resultReady === "true" ? getSimulatorSpec() : null;
+    focusCalendarOn(spec?.query || new Date());
+    renderCalendarViewButtons();
+    if (spec) renderCalendar();
+}
+
+function renderCalendarViewButtons() {
+    elements.calendarViewButtons?.querySelectorAll("[data-calendar-view]").forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.calendarView === state.calendarRange));
+    });
+    if (elements.calendarPrevious) elements.calendarPrevious.setAttribute("aria-label",
+        state.calendarRange === "month" ? "Mês anterior" : `${state.calendarRange} dias anteriores`);
+    if (elements.calendarNext) elements.calendarNext.setAttribute("aria-label",
+        state.calendarRange === "month" ? "Próximo mês" : `Próximos ${state.calendarRange} dias`);
 }
 
 function refreshLiveQuery() {
@@ -1066,7 +1151,10 @@ function renderCalendar() {
     const selectedDate = dateInputValue(spec.query);
     const today = dateInputValue(new Date());
     const weekdays = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
-    const cells = window.ScaleCalendarCore.monthCells(state.calendarView).map((date) => {
+    const view = state.calendarRange;
+    const first = view === "month" ? state.calendarView : state.calendarWindowStart;
+    const dates = window.ScaleCalendarCore.viewDates(first, view);
+    const cells = dates.map((date) => {
         if (!date) return '<div class="calendar-empty" aria-hidden="true"></div>';
         const value = dateInputValue(date);
         const status = statusForDate(spec, date);
@@ -1080,10 +1168,16 @@ function renderCalendar() {
         const visibleStatus = spec.type === TIPO_CICLO_HORAS
             ? '<span class="calendar-time">' + escapeHtml(timeLabel) + '</span><span class="calendar-status">' + escapeHtml(displayStatus) + '</span>'
             : escapeHtml(displayStatus);
-        return '<button type="button" class="calendar-day ' + getTurnClass(status) + ' ' + (current ? "is-query-date" : "") + ' ' + todayClass + '" data-calendar-date="' + value + '" ' + (current ? 'aria-current="date"' : '') + ' aria-label="' + value + ': ' + escapeHtml(label) + '"><strong>' + date.getDate() + '<span>' + (current ? "Sel." : value === today ? "Hoje" : "") + '</span></strong><small>' + visibleStatus + (before ? '<span class="before-start-label">Projeção</span>' : '') + '</small></button>';
+        const weekday = view === "month" ? "" : '<span class="calendar-inline-weekday">' + weekdays[date.getDay()] + '</span>';
+        return '<button type="button" class="calendar-day ' + getTurnClass(status) + ' ' + (current ? "is-query-date" : "") + ' ' + todayClass + '" data-calendar-date="' + value + '" aria-pressed="' + current + '" aria-label="' + escapeHtml(formatDate(date) + ': ' + label + (current ? ', data consultada' : '') + (value === today ? ', hoje' : '')) + '"><strong>' + weekday + date.getDate() + '<span>' + (current ? "Sel." : value === today ? "Hoje" : "") + '</span></strong><small>' + visibleStatus + (before ? '<span class="before-start-label">Projeção</span>' : '') + '</small></button>';
     });
-    elements.calendarMonth.textContent = formatMonth(state.calendarView);
-    elements.calendarGrid.innerHTML = weekdays.map((day) => '<div class="calendar-weekday">' + day + '</div>').concat(cells).join("");
+    const last = dates[dates.length - 1];
+    elements.calendarMonth.textContent = view === "month" ? formatMonth(state.calendarView) :
+        `${formatDate(dates[0])} – ${formatDate(last)}`;
+    elements.calendarGrid.dataset.view = view;
+    elements.calendarGrid.setAttribute("aria-label", `Calendário: ${elements.calendarMonth.textContent}`);
+    elements.calendarGrid.innerHTML = (view === "month"
+        ? weekdays.map((day) => '<div class="calendar-weekday" aria-hidden="true">' + day + '</div>') : []).concat(cells).join("");
     if (elements.calendarContext) {
         elements.calendarContext.textContent = spec.type === TIPO_CICLO_HORAS
             ? "Ciclo por horas consultado às " + spec.query.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) + "; o status pode mudar dentro do mesmo dia. Os períodos acima mostram os horários exatos."
@@ -1209,6 +1303,13 @@ function showResult(title, description, items) {
         if (before) elements.resultDescription.textContent += " Esta data é anterior ao início da sequência: o status exibido é apenas uma projeção não confirmada.";
         const moment = spec.type === TIPO_CICLO_HORAS ? formatDateTime(spec.query) : formatDate(spec.query);
         $("#resultMoment").textContent = `${before ? "Antes do início · projeção" : state.guide.queryMode === "now" ? "Consulta atual" : "Consulta escolhida"}: ${moment}`;
+        const identity = getConfirmedSimulatorIdentity();
+        $("#resultOrigin").textContent = `${identity.name} · ${identity.source === "api" ? "definição da API local; início neste navegador" : identity.source === "local" ? "salva neste navegador" : state.selectedModelId ? "modelo pronto; início neste navegador" : "configuração temporária"}`;
+        const next = before ? null : window.ScaleCalendarCore.nextChange(spec, spec.query);
+        $("#resultNextChange").textContent = before
+            ? "Antes da referência confirmada: não há próxima mudança confirmada."
+            : next ? `Próxima mudança: ${spec.type === TIPO_CICLO_HORAS ? formatDateTime(next) : formatDate(next)}.`
+                : "Sem mudança na sequência configurada.";
         renderGuideReview();
         setGuideStep(3);
     }
@@ -1902,19 +2003,26 @@ function renderSavedScales() {
     try { references = scaleReferences.read(localStorage); }
     catch (error) { setSavedScaleFeedback(error.message, "error"); references = []; }
     elements.savedScalesList.innerHTML = state.savedScales
-        .map((scale, index) => `
-            <div class="saved-item">
+        .map((scale, index) => {
+            const inUse = window.ScaleActiveSelection.linkedToScale(state.guide.active, scale, state.savedScaleSource);
+            const start = scaleReferences.find(references, scale, state.savedScaleSource);
+            const startLabel = start
+                ? `Início da sequência: ${scale.tipo === TIPO_CICLO_HORAS ? formatDateTime(parseDateTimeInput(start)) : formatDate(parseDateInput(start))}`
+                : "Data de início ainda não confirmada neste dispositivo";
+            return `
+            <div class="saved-item ${inUse ? "is-active" : ""}">
                 <div>
                     <strong>${escapeHtml(scale.nome)}</strong>
                     <small>${escapeHtml(getTypeName(scale.tipo))} · ${escapeHtml(getScaleSummary(scale))}</small>
-                    <small>${escapeHtml(scaleReferences.find(references, scale, state.savedScaleSource) || "Data de início ainda não confirmada neste dispositivo")}</small>
+                    <small>${escapeHtml(startLabel)}</small>
+                    ${inUse ? '<small>Consulta em uso neste dispositivo</small>' : ''}
                 </div>
                 <div class="saved-item-actions">
                     <button class="tiny-button" type="button" data-apply-scale="${index}">Aplicar</button>
                     <button class="tiny-button" type="button" data-delete-scale="${index}">Excluir</button>
                 </div>
             </div>
-        `)
+        `; })
         .join("");
 
     configureActiveNavigation();
@@ -2044,6 +2152,11 @@ function applySavedScale(index) {
 
     if (!scale) {
         return;
+    }
+
+    if (window.location.hash === "#minhas-escalas") {
+        window.history.pushState(null, "", "#consultar");
+        updateSimulatorScreen();
     }
 
     state.selectedType = scale.tipo;
@@ -3349,15 +3462,28 @@ function initReportPage() {
 }
 
 function configureEvents() {
+    elements.calendarViewButtons?.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        const button = event.target.closest("[data-calendar-view]");
+        if (!button) return;
+        event.preventDefault();
+        button.click();
+    });
+    elements.calendarViewButtons?.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-calendar-view]");
+        if (button) selectCalendarView(button.dataset.calendarView);
+    });
     if (elements.calendarPrevious) {
         elements.calendarPrevious.addEventListener("click", () => {
-            state.calendarView = window.ScaleCalendarCore.moveMonth(state.calendarView, -1);
+            if (state.calendarRange === "month") state.calendarView = window.ScaleCalendarCore.moveView(state.calendarView, "month", -1);
+            else state.calendarWindowStart = window.ScaleCalendarCore.moveView(state.calendarWindowStart, state.calendarRange, -1);
             renderCalendar();
         });
     }
     if (elements.calendarNext) {
         elements.calendarNext.addEventListener("click", () => {
-            state.calendarView = window.ScaleCalendarCore.moveMonth(state.calendarView, 1);
+            if (state.calendarRange === "month") state.calendarView = window.ScaleCalendarCore.moveView(state.calendarView, "month", 1);
+            else state.calendarWindowStart = window.ScaleCalendarCore.moveView(state.calendarWindowStart, state.calendarRange, 1);
             renderCalendar();
         });
     }
@@ -3367,10 +3493,17 @@ function configureEvents() {
     $("#calendarStart")?.addEventListener("click", () => {
         if (!validateSimulatorForm()) return;
         const start = getSimulatorSpec().start;
-        state.calendarView = new Date(start.getFullYear(), start.getMonth(), 1);
+        focusCalendarOn(start);
         renderCalendar();
     });
     if (elements.calendarGrid) {
+        elements.calendarGrid.addEventListener("keydown", (event) => {
+            if (event.key !== "Enter" && event.key !== " ") return;
+            const button = event.target.closest("[data-calendar-date]");
+            if (!button) return;
+            event.preventDefault();
+            button.click();
+        });
         elements.calendarGrid.addEventListener("click", (event) => {
             const dayButton = event.target.closest("[data-calendar-date]");
             if (!dayButton) return;
@@ -3383,7 +3516,7 @@ function configureEvents() {
             } else {
                 $("#queryDate").value = selected;
             }
-            state.calendarView = new Date(Number(selected.slice(0, 4)), Number(selected.slice(5, 7)) - 1, 1);
+            if (state.calendarRange === "month") state.calendarView = new Date(Number(selected.slice(0, 4)), Number(selected.slice(5, 7)) - 1, 1);
             elements.simulatorForm.requestSubmit();
         });
     }
@@ -3423,7 +3556,15 @@ function configureEvents() {
         });
     }
 
-    $("#guideView")?.addEventListener("click", restoreConfirmedSelection);
+    $("#guideView")?.addEventListener("click", () => restoreConfirmedSelection());
+    $("#scalesCorrectStart")?.addEventListener("click", () => {
+        if (!state.guide.active) return;
+        window.history.pushState(null, "", "#consultar");
+        updateSimulatorScreen();
+        restoreConfirmedSelection(false);
+        invalidateSimulatorResult();
+        $("#guideConfig")?.scrollIntoView({ block: "start" });
+    });
     $("#guideForget")?.addEventListener("click", forgetConfirmedSelection);
     $("#guideForgetReview")?.addEventListener("click", forgetConfirmedSelection);
     $("#guideNow")?.addEventListener("click", () => consultNow());
@@ -3450,7 +3591,7 @@ function configureEvents() {
                 state.guide.queryMode = "manual";
                 const query = event.target.id === "queryDateTime" ? parseDateTimeInput(event.target.value) : parseDateInput(event.target.value);
                 if (!Number.isNaN(query.getTime())) {
-                    state.calendarView = new Date(query.getFullYear(), query.getMonth(), 1);
+                    focusCalendarOn(query);
                 }
                 elements.simulatorForm.requestSubmit();
             }
@@ -3517,11 +3658,12 @@ function initSimulatorPage() {
     state.guide.active = readConfirmedSelection();
     migrateConfirmedStart(state.guide.active);
     showActiveSummary();
+    focusCalendarOn(new Date());
+    renderCalendarViewButtons();
     invalidateSimulatorResult();
     const hash = window.location.hash;
     const requestedFlow = new URLSearchParams(window.location.search).get("flow");
     if (hash === "#minhas-escalas") {
-        elements.savedScalesList.closest("details").open = true;
         setGuideStep(0);
     } else if (hash === "#configurar") {
         if (["admin", "hours", "alternative"].includes(requestedFlow)) selectGuideFlow(requestedFlow);
@@ -3533,18 +3675,24 @@ function initSimulatorPage() {
         } else setGuideStep(1);
     } else if (state.guide.active) restoreConfirmedSelection();
     else setGuideStep(0);
+    updateSimulatorScreen();
     window.addEventListener("hashchange", () => {
-        if (window.location.hash === "#minhas-escalas") {
-            elements.savedScalesList.closest("details").open = true;
-        } else if (window.location.hash === "#configurar") {
+        if (window.location.hash === "#configurar") {
             setGuideStep(1);
         } else if (window.location.hash === "#consultar") {
             if (state.guide.active) restoreConfirmedSelection();
             else setGuideStep(0);
         }
-        configureActiveNavigation();
+        updateSimulatorScreen();
     });
     window.addEventListener("storage", (event) => {
+        if (event.key === CALENDAR_VIEW_KEY) {
+            state.calendarRange = readCalendarView();
+            const query = document.body.dataset.resultReady === "true" ? getSimulatorSpec().query : new Date();
+            focusCalendarOn(query);
+            renderCalendarViewButtons();
+            if (document.body.dataset.resultReady === "true") renderCalendar();
+        }
         if (event.key === STORAGE_KEY && state.savedScaleSource === "local") {
             state.savedScales = loadSavedScales();
             renderSavedScales();
@@ -3624,6 +3772,35 @@ function configureActiveNavigation() {
         if (isCurrent) link.setAttribute("aria-current", "page");
         else link.removeAttribute("aria-current");
     });
+    $$(".app-navigation a").forEach((link) => {
+        const section = link.dataset.appSection;
+        const current = section === "scales" ? currentPage === "simulador.html" && window.location.hash === "#minhas-escalas" :
+            section === "home" ? currentPage === "simulador.html" && window.location.hash !== "#minhas-escalas" :
+                !["simulador.html", "index.html"].includes(currentPage);
+        if (current) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+    });
+}
+
+function mountAppNavigation() {
+    const page = window.location.pathname.split("/").pop();
+    if (!["simulador.html", "comparador.html", "relatorio.html", "mais.html"].includes(page)) return;
+    if (document.querySelector(".app-navigation")) return;
+    const navigation = document.createElement("nav");
+    navigation.className = "app-navigation";
+    navigation.setAttribute("aria-label", "Navegação do aplicativo");
+    for (const [href, label, section] of [
+        ["simulador.html#consultar", "Início", "home"],
+        ["simulador.html#minhas-escalas", "Minhas escalas", "scales"],
+        ["mais.html", "Mais", "more"]
+    ]) {
+        const link = document.createElement("a");
+        link.href = href;
+        link.textContent = label;
+        link.dataset.appSection = section;
+        navigation.append(link);
+    }
+    document.body.append(navigation);
 }
 
 function configureCodeCopyButtons() {
@@ -3729,6 +3906,7 @@ function configureRoadmapFilters() {
 }
 
 function init() {
+    mountAppNavigation();
     configureTheme();
     configureTabs();
     configureRevealAnimations();

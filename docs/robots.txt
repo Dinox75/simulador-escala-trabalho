@@ -1,0 +1,6 @@
+# Sitemap for the GitHub Pages project path. At a project URL, this file is not
+# the host-level /robots.txt; crawlers may ignore these directives until a
+# dedicated domain serves them at its root.
+User-agent: *
+Allow: /simulador-escala-trabalho/
+Sitemap: https://dinox75.github.io/simulador-escala-trabalho/sitemap.xml

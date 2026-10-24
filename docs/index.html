@@ -3,26 +3,99 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Experimente o Simulador de Escala de Trabalho no navegador.">
-    <title>Simulador de Escala de Trabalho</title>
+    <meta name="description" content="Configure o início da sua escala e consulte trabalho, folga e turnos em um calendário. Teste 5x2, 12x36 e sequências rotativas no navegador, inclusive offline.">
+    <link rel="canonical" href="https://dinox75.github.io/simulador-escala-trabalho/">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:title" content="Simulador de Escala de Trabalho">
+    <meta property="og:description" content="Seu ciclo de trabalho em um calendário. Configure uma vez, consulte quando precisar.">
+    <meta property="og:url" content="https://dinox75.github.io/simulador-escala-trabalho/">
+    <meta property="og:image" content="https://dinox75.github.io/simulador-escala-trabalho/assets/compartilhar.webp">
+    <meta property="og:image:alt" content="Captura da consulta e do calendário do Simulador de Escala de Trabalho">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" type="image/png" href="demo/icons/icon-v5-192.png">
+    <title>Simulador de Escala de Trabalho | Consulte turnos e folgas</title>
     <style>
-        :root { color-scheme: dark; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+        :root { color-scheme: dark; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; background: #101923; color: #eef5fa; }
         * { box-sizing: border-box; }
-        body { min-height: 100vh; margin: 0; display: grid; place-items: center; background: #111b25; color: #edf4fa; }
-        main { width: min(100% - 2rem, 42rem); padding: clamp(1.5rem, 5vw, 3rem); border: 1px solid #35495c; border-radius: 1rem; background: #1c2b39; }
-        h1 { margin: 0 0 1rem; font-size: clamp(1.8rem, 5vw, 2.7rem); line-height: 1.15; }
-        p { margin: 0 0 1.5rem; color: #c5d6e4; line-height: 1.6; }
-        a { display: inline-block; margin: 0.25rem 0.75rem 0.25rem 0; padding: 0.8rem 1rem; border: 1px solid #63adf0; border-radius: 0.5rem; color: #fff; font-weight: 700; text-decoration: none; }
-        a:hover, a:focus-visible { background: #17619f; }
-        a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+        body { margin: 0; }
+        a { color: inherit; }
+        a:focus-visible { outline: 3px solid #79c4f2; outline-offset: 4px; }
+        .wrap { width: min(100% - 40px, 1120px); margin-inline: auto; }
+        header { border-bottom: 1px solid #30475b; }
+        .topbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 72px; }
+        .brand { display: flex; align-items: center; gap: 11px; font-weight: 800; text-decoration: none; }
+        .brand img { width: 40px; height: 40px; border-radius: 9px; }
+        .topnav { display: flex; flex-wrap: wrap; gap: 18px; font-size: .9rem; }
+        .topnav a { color: #cbdae5; text-decoration: none; }
+        .topnav a:hover { color: #fff; text-decoration: underline; }
+        .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, .85fr); align-items: center; gap: clamp(24px, 5vw, 70px); padding: clamp(48px, 7vw, 96px) 0; }
+        .eyebrow { color: #8dcaf3; font-size: .78rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+        h1 { max-width: 14ch; margin: 14px 0 18px; font-size: clamp(2.25rem, 5.5vw, 4.6rem); line-height: 1.08; letter-spacing: -.04em; }
+        .lead { max-width: 57ch; color: #c3d5e3; font-size: clamp(1rem, 1.4vw, 1.18rem); }
+        .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+        .button { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 10px 18px; border: 1px solid #83bde8; border-radius: 8px; font-weight: 750; text-align: center; text-decoration: none; }
+        .button.primary { border-color: #75bdf2; background: #2579b9; color: #fff; }
+        .button:hover { background: #245a83; }
+        .caption, .fine { color: #adc3d2; font-size: .82rem; }
+        .preview { width: min(100%, 390px); justify-self: center; margin: 0; padding: 12px; border: 1px solid #3d6078; border-radius: 18px; background: #1a2a38; box-shadow: 0 25px 65px #030a1266; }
+        .preview img { display: block; width: 100%; height: auto; max-height: 560px; object-fit: contain; border-radius: 10px; }
+        .preview figcaption { margin: 10px 4px 2px; color: #c6d7e4; font-size: .8rem; }
+        section.block { padding: 54px 0; border-top: 1px solid #30475b; }
+        h2 { margin: 0 0 12px; font-size: clamp(1.5rem, 3vw, 2.3rem); line-height: 1.2; }
+        .block > p, .block .intro { max-width: 70ch; color: #c3d5e3; }
+        .use-cases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin-top: 28px; background: #355067; border: 1px solid #355067; }
+        .use-cases article { padding: 24px; background: #172633; }
+        .use-cases h3 { margin: 0 0 9px; font-size: 1.1rem; }
+        .use-cases p { margin: 0; color: #c3d5e3; font-size: .9rem; }
+        .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 28px 0 0; padding: 0; list-style: none; counter-reset: step; }
+        .steps li { padding: 0 10px 0 0; color: #d4e2ec; counter-increment: step; }
+        .steps li::before { display: block; width: 32px; height: 32px; margin-bottom: 10px; border: 1px solid #72bce9; border-radius: 50%; color: #91d4fc; content: counter(step); text-align: center; line-height: 30px; font-weight: 800; }
+        .install { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; padding: 26px; border-left: 4px solid #76c3ee; background: #1b3040; }
+        .install p { margin: 5px 0 0; color: #c3d5e3; }
+        footer { padding: 30px 0 60px; border-top: 1px solid #30475b; color: #b3c6d4; font-size: .86rem; }
+        footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; }
+        footer nav { display: flex; flex-wrap: wrap; gap: 16px; }
+        @media (max-width: 760px) { .hero { grid-template-columns: 1fr; padding-top: 46px; } .preview { max-width: 520px; } .use-cases, .steps { grid-template-columns: 1fr; } .topnav { gap: 10px; } }
+        @media (max-width: 390px) { .wrap { width: min(100% - 28px, 1120px); } .topbar { align-items: flex-start; flex-direction: column; padding: 14px 0; } .actions .button { width: 100%; } }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
     </style>
 </head>
 <body>
+    <header>
+        <div class="topbar wrap">
+            <a class="brand" href="./"><img src="demo/icons/icon-v5-192.png" width="40" height="40" alt=""><span>Simulador de Escala de Trabalho</span></a>
+            <nav class="topnav" aria-label="Site"><a href="#como-funciona">Como funciona</a><a href="#exemplos">Exemplos</a><a href="demo/sobre.html">Sobre</a><a href="demo/documentacao.html">Documentação</a></nav>
+        </div>
+    </header>
     <main>
-        <h1>Simulador de Escala de Trabalho</h1>
-        <p>Consulte modelos de turnos, compare escalas e prepare um relatório mensal. A demo pública funciona no navegador, sem instalar Python nem conectar à API local.</p>
-        <a href="demo/">Abrir a demo</a>
-        <a href="demo/relatorio.html">Ver relatório mensal</a>
+        <div class="hero wrap">
+            <div>
+                <span class="eyebrow">Calendário pessoal de turnos</span>
+                <h1>Saiba quando trabalha e quando folga.</h1>
+                <p class="lead">Informe a data em que sua sequência começou. O aplicativo mostra a situação atual, a próxima mudança e os dias seguintes. Sua referência fica guardada neste navegador para consultas futuras.</p>
+                <div class="actions"><a class="button primary" href="demo/simulador.html#consultar">Abrir o aplicativo</a><a class="button" href="demo/simulador.html#configurar">Configurar minha escala</a></div>
+                <p class="caption">Funciona sem conta. Depois da primeira visita online, a PWA pode ser usada offline. Os dados locais não são sincronizados.</p>
+            </div>
+            <figure class="preview"><img src="assets/previa-calendario.webp" width="390" height="740" alt="Captura real do aplicativo mostrando trabalho, folga e calendário de três dias" decoding="async"><figcaption>Exemplo da tela de consulta; sua escala começa apenas na data que você confirmar.</figcaption></figure>
+        </div>
+        <section class="block wrap" id="exemplos">
+            <h2>Do ciclo simples ao plantão por horas</h2>
+            <p class="intro">O calendário mostra o resultado da sequência que você escolheu. É uma ferramenta de consulta pessoal, sem validar acordos ou regras trabalhistas.</p>
+            <div class="use-cases">
+                <article><h3>5 dias de trabalho, 2 de folga</h3><p>Escolha o primeiro dia de trabalho do ciclo. Consulte uma data futura e veja onde ela cai na repetição.</p></article>
+                <article><h3>Plantão 12x36</h3><p>Informe também a hora em que o trabalho começa. Um mesmo dia pode ter horas de trabalho e de folga; o detalhe mostra os intervalos.</p></article>
+                <article><h3>Turnos rotativos</h3><p>Monte uma sequência de manhãs, tardes, noites e folgas na ordem real. O primeiro item vale para a data inicial confirmada.</p></article>
+            </div>
+        </section>
+        <section class="block wrap" id="como-funciona">
+            <h2>Comece com sua referência real</h2>
+            <ol class="steps"><li>Escolha um modelo ou cadastre sua própria sequência.</li><li>Informe a data de início, confira a prévia e guarde a consulta no dispositivo.</li><li>Abra o calendário em 3 dias, 7 dias ou mês; toque numa data para ver detalhes.</li></ol>
+        </section>
+        <section class="block wrap">
+            <div class="install"><div><h2>Leve o calendário com você</h2><p>No Chrome para Android, use a opção de instalar quando aparecer. No Safari do iPhone, use Compartilhar → Adicionar à Tela de Início.</p><p class="fine">Faça backup antes de trocar ou limpar o navegador. A API de demonstração é apenas local.</p></div><a class="button primary" href="demo/simulador.html">Abrir PWA</a></div>
+        </section>
     </main>
+    <footer><div class="wrap"><span>Projeto independente em teste · Simulador de Escala de Trabalho</span><nav aria-label="Informações"><a href="demo/privacidade.html">Privacidade</a><a href="demo/termos.html">Termos</a><a href="demo/dados.html">Dados no dispositivo</a><a href="demo/documentacao.html">Documentação técnica</a></nav></div></footer>
 </body>
 </html>

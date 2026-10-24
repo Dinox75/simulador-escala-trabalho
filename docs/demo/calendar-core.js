@@ -39,6 +39,32 @@
         });
     }
 
+    // Navigation changes only the visible window. The schedule's start remains fixed.
+    function viewStart(date, view) {
+        if (!isValidDate(date) || !["3", "7", "month"].includes(view)) {
+            throw new RangeError("Escolha uma data e uma vista válidas.");
+        }
+        if (view === "month") return new Date(date.getFullYear(), date.getMonth(), 1);
+        const first = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+        if (view === "7") first.setDate(first.getDate() - (first.getDay() + 6) % 7);
+        return first;
+    }
+
+    function viewDates(start, view) {
+        const first = viewStart(start, view);
+        if (view === "month") return monthCells(first);
+        const count = Number(view);
+        return Array.from({ length: count }, (_, index) =>
+            new Date(first.getFullYear(), first.getMonth(), first.getDate() + index));
+    }
+
+    function moveView(start, view, direction) {
+        if (!Number.isInteger(direction)) throw new RangeError("Deslocamento inválido.");
+        const first = viewStart(start, view);
+        return view === "month" ? moveMonth(first, direction) :
+            new Date(first.getFullYear(), first.getMonth(), first.getDate() + Number(view) * direction);
+    }
+
     function cycleDaysPosition(start, query, workDays, offDays) {
         const cycle = workDays + offDays;
         if (!Number.isInteger(workDays) || !Number.isInteger(offDays) || workDays < 1 || offDays < 1) {
@@ -283,6 +309,9 @@
         beforeStart,
         monthCells,
         moveMonth,
+        viewStart,
+        viewDates,
+        moveView,
         rotativePosition,
         rotativeStatus
     });

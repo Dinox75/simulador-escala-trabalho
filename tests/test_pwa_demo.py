@@ -9,6 +9,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from urllib.parse import urljoin
 
@@ -16,6 +17,25 @@ import pytest
 
 
 DEMO = Path(__file__).resolve().parents[1] / "docs" / "demo"
+
+
+def test_public_site_has_distinct_indexable_entry_and_small_product_images() -> None:
+    docs = DEMO.parent
+    entry = (docs / "index.html").read_text(encoding="utf-8")
+    gateway = (DEMO / "index.html").read_text(encoding="utf-8")
+    assert 'href="https://dinox75.github.io/simulador-escala-trabalho/"' in entry
+    assert 'href="demo/simulador.html"' in entry
+    assert 'content="noindex,follow"' in gateway
+    assert '<h1' in entry and 'og:image' in entry
+    for name in ("previa-calendario.webp", "compartilhar.webp"):
+        image = docs / "assets" / name
+        assert image.read_bytes().startswith(b"RIFF")
+        assert image.stat().st_size < 300_000
+    sitemap = ET.parse(docs / "sitemap.xml")
+    locations = [node.text for node in sitemap.findall(".//{*}loc")]
+    assert len(locations) == 6
+    assert "https://dinox75.github.io/simulador-escala-trabalho/" in locations
+    assert all("simulador.html" not in url and "relatorio.html" not in url for url in locations)
 
 
 def test_manifest_is_scoped_to_demo_and_has_real_png_icons() -> None:

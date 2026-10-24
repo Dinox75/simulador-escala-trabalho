@@ -4,12 +4,14 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Faça backup das escalas salvas neste dispositivo.">
+    <meta name="robots" content="noindex,follow">
     <meta name="theme-color" content="#12171f">
     <title>Dados neste dispositivo | Simulador de Escala</title>
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" type="image/png" href="icons/icon-v5-192.png">
     <link rel="apple-touch-icon" href="icons/icon-v5-192.png">
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="experience.css">
     <script defer src="reference-core.js"></script>
     <script defer src="backup-core.js"></script>
     <script defer src="active-selection.js"></script>
@@ -18,12 +20,12 @@
 </head>
 <body class="device-data-page">
     <header class="site-header">
-        <a class="brand" href="index.html" aria-label="Início do Simulador de Escala">
+        <a class="brand" href="simulador.html#consultar" aria-label="Início do aplicativo">
             <span class="brand-mark" aria-hidden="true">SE</span>
             <span><strong>Simulador de Escala</strong><small>Mesa de planejamento</small></span>
         </a>
         <nav class="nav-links" id="navLinks" aria-label="Navegação principal">
-            <a href="index.html">Início</a>
+            <a href="simulador.html#consultar">Início</a>
             <a href="simulador.html#consultar">Ver minha escala</a>
             <a href="simulador.html#configurar">Configurar</a>
             <a href="simulador.html#minhas-escalas">Minhas escalas</a>
@@ -69,5 +71,10 @@
         </details>
     </main>
     <footer class="site-footer"><span>Simulador de Escala de Trabalho · backup local, sem sincronização</span><div><a href="privacidade.html">Privacidade</a><a href="termos.html">Termos</a></div></footer>
+    <nav class="app-navigation" aria-label="Navegação do aplicativo">
+        <a href="simulador.html#consultar">Início</a>
+        <a href="simulador.html#minhas-escalas">Minhas escalas</a>
+        <a href="mais.html" aria-current="page">Mais</a>
+    </nav>
 </body>
 </html>

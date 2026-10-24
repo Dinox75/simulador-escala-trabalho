@@ -21,6 +21,11 @@
         const januaryNext = core.moveMonth(january, 1);
         assert("month navigation crosses year", januaryNext.getFullYear() === 2027 && januaryNext.getMonth() === 0);
         assert("leap month has 29 dates", core.monthCells(new Date(2028, 1, 1)).filter(Boolean).length === 29);
+        assert("three-day view crosses the year", core.viewDates(date("2026-12-31"), "3").map((item) => item.toISOString().slice(0, 10)).join(",") === "2026-12-31,2027-01-01,2027-01-02");
+        assert("three-day navigation moves exactly three dates", core.moveView(date("2026-12-31"), "3", 1).getTime() === date("2027-01-03").getTime());
+        assert("seven-day view begins on Monday across year boundary", core.viewStart(date("2027-01-01"), "7").getTime() === date("2026-12-28").getTime());
+        assert("month view keeps leap February", core.viewDates(date("2028-02-18"), "month").filter(Boolean).length === 29);
+        assert("invalid view is rejected", (() => { try { core.viewDates(date("2026-10-24"), "99"); return false; } catch { return true; } })());
         assert("6x3 cycle continues across month boundary", core.cycleDaysStatus(date("2026-01-29"), date("2026-02-04"), 6, 3) === "Folga");
         assert("rotating shift wraps at month boundary", core.rotativeStatus(date("2026-01-30"), date("2026-02-01"), ["Manhã", "Tarde", "Noite"]) === "Noite");
         const dayTwo = core.cycleHoursSegments(clock("2026-01-01T18:00"), date("2026-01-02"), 12, 36);

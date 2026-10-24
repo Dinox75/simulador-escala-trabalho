@@ -214,7 +214,7 @@ def main():
             for script in scripts:
                 chrome.evaluate("new Function(" + json.dumps(script.read_text(encoding="utf-8")) + "); true")
             print("JAVASCRIPT SYNTAX:", len(scripts), "demo scripts compiled in Chrome")
-            chrome.until("navigator.serviceWorker?.controller && caches.keys().then(x=>x.some(y=>y.includes('pwa-7')))")
+            chrome.until("navigator.serviceWorker?.controller && caches.keys().then(x=>x.some(y=>y.includes('pwa-8')))")
             scope = chrome.evaluate("navigator.serviceWorker.getRegistration().then(r=>r.scope)")
             assert scope == origin, scope
             install_errors = chrome.call("Page.getInstallabilityErrors").get("installabilityErrors", [])
@@ -244,6 +244,8 @@ def main():
 
             assert chrome.evaluate("document.body.dataset.resultReady") == "false"
             assert chrome.evaluate("document.querySelector('#startDate')?.value") == ""
+            assert chrome.evaluate("document.querySelector('#guideView').hidden")
+            assert chrome.evaluate("document.querySelector('#guideConfigure').classList.contains('primary')")
             chrome.screenshot("first-visit-simulador.png")
             chrome.evaluate("document.querySelector('#guideConfigure').click(); document.querySelector('[data-guide-flow=admin]').click()")
             assert chrome.evaluate("document.querySelector('#startDate').value") == ""
@@ -256,14 +258,46 @@ def main():
             assert "Dia" in chrome.evaluate("document.querySelector('#guideResultSummary').textContent")
             chrome.evaluate("document.querySelector('#guideSave').click()")
             assert chrome.evaluate("JSON.parse(localStorage.getItem('simulador_escala_active_v1')).start") == "2026-10-19"
+            chrome.evaluate("document.querySelector('#queryDate').value='2026-12-31'; document.querySelector('#queryDate').dispatchEvent(new Event('change',{bubbles:true})); document.querySelector('[data-calendar-view=\"3\"]').click()")
+            assert chrome.evaluate("[...document.querySelectorAll('#calendarGrid .calendar-day')].map(x=>x.dataset.calendarDate)") == ["2026-12-31", "2027-01-01", "2027-01-02"]
+            chrome.evaluate("document.querySelector('#calendarNext').click()")
+            assert chrome.evaluate("document.querySelector('#calendarGrid .calendar-day').dataset.calendarDate") == "2027-01-03"
+            chrome.evaluate("document.querySelector('#calendarPrevious').click(); document.querySelector('[data-calendar-view=\"7\"]').scrollIntoView({block:'center'})")
+            tap = chrome.evaluate("(() => { const r=document.querySelector('[data-calendar-view=\"7\"]').getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2}; })()")
+            chrome.call("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [tap]})
+            chrome.call("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+            chrome.until("state.calendarRange === '7'")
+            assert chrome.evaluate("[...document.querySelectorAll('#calendarGrid .calendar-day')].map(x=>x.dataset.calendarDate)") == ["2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01", "2027-01-02", "2027-01-03"]
+            chrome.evaluate("document.querySelector('[data-calendar-view=\"month\"]').focus()")
+            chrome.call("Input.dispatchKeyEvent", {"type": "keyDown", "key": "Enter", "code": "Enter", "windowsVirtualKeyCode": 13})
+            chrome.call("Input.dispatchKeyEvent", {"type": "keyUp", "key": "Enter", "code": "Enter", "windowsVirtualKeyCode": 13})
+            chrome.until("state.calendarRange === 'month'")
+            assert chrome.evaluate("document.querySelectorAll('#calendarGrid .calendar-day').length") == 31
+            chrome.evaluate("document.querySelector('#calendarNext').click()")
+            assert chrome.evaluate("document.querySelector('#calendarGrid .calendar-day').dataset.calendarDate") == "2027-01-01"
+            chrome.evaluate("selectCalendarView('3'); document.querySelector('#calendarGrid [data-calendar-date=\"2027-01-01\"]').focus()")
+            chrome.call("Input.dispatchKeyEvent", {"type": "rawKeyDown", "key": "Enter", "code": "Enter", "windowsVirtualKeyCode": 13})
+            chrome.call("Input.dispatchKeyEvent", {"type": "keyUp", "key": "Enter", "code": "Enter", "windowsVirtualKeyCode": 13})
+            assert chrome.evaluate("document.querySelector('#queryDate').value") == "2027-01-01", chrome.evaluate("({query:document.querySelector('#queryDate').value,active:document.activeElement?.outerHTML,visible:[...document.querySelectorAll('#calendarGrid .calendar-day')].map(x=>x.dataset.calendarDate)})")
+            assert chrome.evaluate("document.querySelector('#startDate').value") == "2026-10-19"
+            chrome.evaluate("document.querySelector('#calendarToday').click()")
+            assert chrome.evaluate("document.querySelector('#startDate').value") == "2026-10-19"
+            assert chrome.evaluate("localStorage.getItem('simulador_escala_calendar_view_v1')") == "3"
             print("GUIDE: explicit 5x2 anchor, preview and local confirmed selection")
 
             chrome.evaluate("selectGuideFlow('hours'); document.querySelector('#startDateTime').value='2026-10-01T18:00'; document.querySelector('#queryDateTime').value='2026-10-02T05:59'; document.querySelector('#simulatorForm').requestSubmit()")
             chrome.until("document.body.dataset.resultReady === 'true'")
             assert "Trabalhando" in chrome.evaluate("document.querySelector('#guideResultSummary').textContent")
             assert "06:00" in chrome.evaluate("document.querySelector('#guideResultSummary').textContent")
+            chrome.evaluate("selectCalendarView('3')")
+            assert "Trabalho" in chrome.evaluate("document.querySelector('#calendarGrid [data-calendar-date=\"2026-10-02\"]').textContent")
+            assert "05:59" in chrome.evaluate("document.querySelector('#calendarContext').textContent")
             chrome.evaluate("document.querySelector('#queryDateTime').value='2026-10-02T06:00'; document.querySelector('#simulatorForm').requestSubmit()")
             chrome.until("document.querySelector('#guideResultSummary').textContent.includes('Folga')")
+            chrome.evaluate("selectCalendarView('month')")
+            assert "Folga" in chrome.evaluate("document.querySelector('#calendarGrid [data-calendar-date=\"2026-10-02\"]').textContent")
+            assert "06:00" in chrome.evaluate("document.querySelector('#calendarContext').textContent")
+            chrome.evaluate("selectCalendarView('3')")
             print("GUIDE: 12x36 changes at 06:00")
 
             chrome.evaluate("selectGuideFlow('alternative')")
@@ -294,6 +328,14 @@ def main():
             chrome.navigate(origin + "simulador.html?browserOnly")
             chrome.until("document.body.dataset.resultReady === 'true'")
             assert chrome.evaluate("document.querySelector('#startDate').value") == "2026-10-19"
+            assert chrome.evaluate("document.querySelector('#calendarGrid').dataset.view") == "3"
+            chrome.navigate(origin + "simulador.html?browserOnly#minhas-escalas")
+            chrome.until("document.querySelector('#scalesScreen').hidden === false")
+            chrome.evaluate("document.querySelector('#scalesCorrectStart').click()")
+            assert chrome.evaluate("location.hash") == "#consultar"
+            assert chrome.evaluate("document.querySelector('#startDate').value") == "2026-10-19"
+            assert chrome.evaluate("document.body.dataset.resultReady") == "false"
+            assert chrome.evaluate("document.querySelector('#guideConfig').hidden") is False
             print("GUIDE: alternative week and confirmed selection restored")
 
             confirmed_record = chrome.evaluate("localStorage.getItem('simulador_escala_active_v1')")
@@ -358,7 +400,9 @@ def main():
             chrome.evaluate("document.querySelector('#savedName').value='Rotativa 24 dias'; document.querySelector('#savedType').value='turno_rotativo'; state.savedTurns=" + json.dumps(rotating, ensure_ascii=False) + "; renderSavedDynamicFields(); document.querySelector('#savedStart').value='2026-10-24'; previewSavedScale()")
             assert chrome.evaluate("document.querySelector('#savedScaleSubmitButton').disabled === false"), chrome.evaluate("document.querySelector('#savedScaleFeedback').textContent")
             assert chrome.evaluate("[...document.querySelectorAll('#savedReferencePreview li')].map(x=>x.textContent.split(': ').pop()).join(',')") == "Folga,Folga,Folga,Tarde,Tarde,Tarde"
-            chrome.evaluate("document.querySelector('#savedScalesDisclosure').open=true; document.querySelector('#savedReferencePreview').scrollIntoView({block:'start'}); window.scrollBy(0,-180)")
+            chrome.evaluate("location.hash='#minhas-escalas'")
+            chrome.until("document.querySelector('#scalesScreen').hidden === false && document.querySelector('#simulador').hidden")
+            chrome.evaluate("document.querySelector('#savedReferencePreview').scrollIntoView({block:'start'}); window.scrollBy(0,-180)")
             chrome.screenshot("saved-reference-preview.png")
             chrome.evaluate("saveScaleFromForm()")
             chrome.until("state.savedScales.some(x=>x.nome==='Rotativa 24 dias')")
@@ -369,7 +413,7 @@ def main():
                 chrome.evaluate("document.querySelector('#queryDate').value=" + json.dumps(day) + "; document.querySelector('#simulatorForm').requestSubmit()")
                 chrome.until("document.querySelector('#resultTitle').textContent.includes(" + json.dumps(expected) + ")")
                 assert chrome.evaluate("document.querySelector('#startDate').value") == "2026-10-24"
-            chrome.evaluate("document.querySelector('#calendarGrid [data-calendar-date=\"2026-10-30\"]').click()")
+            chrome.evaluate("selectCalendarView('month'); state.calendarView=new Date(2026,9,1); renderCalendar(); document.querySelector('#calendarGrid [data-calendar-date=\"2026-10-30\"]').click()")
             assert chrome.evaluate("document.querySelector('#queryDate').value") == "2026-10-30"
             assert chrome.evaluate("document.querySelector('#startDate').value") == "2026-10-24"
             chrome.evaluate("document.querySelector('#queryDate').value='2026-10-23'; document.querySelector('#simulatorForm').requestSubmit()")
@@ -412,6 +456,9 @@ def main():
             chrome.navigate(origin + "index.html?browserOnly")
             chrome.navigate(origin + "simulador.html?browserOnly#minhas-escalas")
             chrome.until("state.savedScales.length === 3")
+            assert chrome.evaluate("document.querySelector('#scalesScreen').hidden === false && document.querySelector('#simulador').hidden")
+            assert chrome.evaluate("document.querySelector('#savedScaleFormTitle').textContent") == "Nova escala"
+            chrome.screenshot("minhas-escalas-mobile.png")
             for index in range(3):
                 if index == 0:
                     chrome.evaluate("applySavedScale(0)")
@@ -448,13 +495,13 @@ def main():
             chrome.call("Network.emulateNetworkConditions", {
                 "offline": True, "latency": 0, "downloadThroughput": 0, "uploadThroughput": 0
             })
-            for page in ("simulador.html", "comparador.html", "relatorio.html", "dados.html"):
+            for page in ("simulador.html", "comparador.html", "relatorio.html", "dados.html", "mais.html"):
                 chrome.navigate(origin + page + "?browserOnly")
                 assert chrome.evaluate("document.querySelector('#pwaUpdateBanner')?.hidden")
                 assert chrome.evaluate("navigator.serviceWorker.controller !== null")
                 assert chrome.evaluate("document.documentElement.scrollWidth <= innerWidth"), page
                 assert chrome.evaluate("localStorage.getItem('simulador_escala_demo_v014_local').includes('Teste PWA 6x3')")
-                if page != "dados.html":
+                if page not in ("dados.html", "mais.html"):
                     chrome.until("state.savedScales.some(x=>x.nome==='Teste PWA 6x3')")
                 selector = {"simulador.html": "#calendarGrid .calendar-day",
                             "comparador.html": "#comparisonCalendar .compare-day",
@@ -463,7 +510,16 @@ def main():
                     chrome.until(f"document.querySelectorAll('{selector}').length", lambda value: value > 0)
                 chrome.screenshot(f"mobile-{page}.png")
                 print("OFFLINE 390px:", page, chrome.evaluate("document.querySelector('h1').textContent.trim()"))
-            for width, mobile in ((320, True), (1280, False)):
+            chrome.navigate(origin + "simulador.html?browserOnly")
+            chrome.evaluate("document.querySelector('.app-navigation [data-app-section=more]').href='mais.html?browserOnly'; document.querySelector('.app-navigation [data-app-section=more]').click()")
+            chrome.until("location.pathname.endsWith('/mais.html')")
+            chrome.evaluate("document.querySelector('.more-links a[href=\"comparador.html\"]').href='comparador.html?browserOnly'; document.querySelector('.more-links a[href*=comparador]').click()")
+            chrome.until("location.pathname.endsWith('/comparador.html')")
+            chrome.evaluate("document.querySelector('.app-navigation [data-app-section=scales]').href='simulador.html?browserOnly#minhas-escalas'; document.querySelector('.app-navigation [data-app-section=scales]').click()")
+            chrome.until("location.pathname.endsWith('/simulador.html') && location.hash === '#minhas-escalas'")
+            assert chrome.evaluate("document.body.classList.contains('show-scales-screen')")
+            print("OFFLINE navigation: Início > Mais > Comparador > Minhas escalas")
+            for width, mobile in ((320, True), (768, True), (1280, False)):
                 chrome.call("Emulation.setDeviceMetricsOverride", {
                     "width": width, "height": 844, "deviceScaleFactor": 1, "mobile": mobile
                 })
@@ -480,8 +536,22 @@ def main():
                 assert chrome.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, "larger text")
                 print("RESPONSIVE:", width, "px, larger text, no horizontal overflow")
             chrome.call("Emulation.setDeviceMetricsOverride", {
+                "width": 844, "height": 390, "deviceScaleFactor": 1, "mobile": True
+            })
+            chrome.navigate(origin + "simulador.html?browserOnly")
+            assert chrome.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            assert chrome.evaluate("document.querySelectorAll('.app-navigation a').length") == 3
+            print("RESPONSIVE: 844x390 landscape, no horizontal overflow")
+            chrome.call("Emulation.setDeviceMetricsOverride", {
                 "width": 390, "height": 844, "deviceScaleFactor": 1, "mobile": True
             })
+            chrome.call("Emulation.setEmulatedMedia", {
+                "features": [{"name": "prefers-reduced-motion", "value": "reduce"}]
+            })
+            chrome.navigate(origin + "simulador.html?browserOnly")
+            motion_duration = chrome.evaluate("getComputedStyle(document.querySelector('.calendar-view-buttons button')).transitionDuration")
+            assert float(motion_duration.removesuffix("s")) <= .01, motion_duration
+            chrome.call("Emulation.setEmulatedMedia", {"features": []})
             for page in ("privacidade.html", "termos.html"):
                 chrome.navigate(origin + page + "?browserOnly")
                 assert chrome.evaluate("navigator.serviceWorker.controller !== null")
@@ -683,9 +753,9 @@ def main():
             chrome.evaluate("window.__keepMarker = 'second tab stayed open'", session_id=second_tab)
             confirmed_references = chrome.evaluate("localStorage.getItem('simulador_escala_references_v1')", session_id=second_tab)
             assert confirmed_references
-            new_worker = (ROOT / "docs" / "demo" / "sw.js").read_bytes().replace(b"pwa-7", b"pwa-8")
+            new_worker = (ROOT / "docs" / "demo" / "sw.js").read_bytes().replace(b"pwa-8", b"pwa-9")
             QuietHandler.worker_override = new_worker
-            assert chrome.evaluate("fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>t.includes('pwa-8'))")
+            assert chrome.evaluate("fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>t.includes('pwa-9'))")
             chrome.evaluate("navigator.serviceWorker.getRegistration().then(r=>r.update())")
             chrome.until("navigator.serviceWorker.getRegistration().then(r=>r.waiting?.state==='installed')")
             chrome.until("document.querySelector('#pwaUpdateBanner')?.hidden === false")
@@ -719,10 +789,10 @@ def main():
             assert chrome.evaluate("document.querySelector('#pwaUpdateBanner').hidden")
             assert chrome.evaluate("sessionStorage.getItem('simulador_pwa_last_update_check')") == check_time
             chrome.evaluate("sessionStorage.removeItem('simulador_pwa_update_postponed_until')")
-            chrome.navigate(origin + "simulador.html?browserOnly&resume")
+            chrome.navigate(origin + "simulador.html?browserOnly&resume#minhas-escalas")
             chrome.until("document.querySelector('#pwaUpdateBanner')?.hidden === false")
             chrome.call("Page.bringToFront")
-            chrome.evaluate("document.querySelector('#savedScalesList').closest('details').open=true; document.querySelector('#savedName').focus()")
+            chrome.evaluate("document.querySelector('#savedName').focus()")
             chrome.call("Input.insertText", {"text": "Rascunho não salvo"})
             assert chrome.evaluate("document.querySelector('#savedName').value") == "Rascunho não salvo"
             chrome.evaluate("window.confirm=(message)=>{window.updateConfirm=message;return false}; document.querySelector('#pwaUpdateBanner .button.primary').click()")
@@ -735,7 +805,7 @@ def main():
             chrome.until("document.querySelector('#pwaUpdateBanner')?.hidden === false", session_id=second_tab)
             chrome.evaluate("document.querySelector('#pwaUpdateBanner .button.primary').click()", session_id=second_tab)
             time.sleep(.5)
-            chrome.until("caches.keys().then(x=>x.some(y=>y.endsWith('pwa-8')))", session_id=second_tab)
+            chrome.until("caches.keys().then(x=>x.some(y=>y.endsWith('pwa-9')))", session_id=second_tab)
             assert chrome.evaluate("localStorage.getItem('simulador_escala_demo_v014_local').includes('Restaurada 12x36')")
             assert chrome.evaluate("localStorage.getItem('simulador_escala_active_v1')") == confirmed_record
             assert chrome.evaluate("localStorage.getItem('simulador_escala_references_v1')") == confirmed_references
@@ -743,7 +813,7 @@ def main():
             chrome.call("Network.emulateNetworkConditions", {
                 "offline": True, "latency": 0, "downloadThroughput": 0, "uploadThroughput": 0
             })
-            for page in ("simulador.html", "comparador.html", "relatorio.html", "dados.html"):
+            for page in ("simulador.html", "comparador.html", "relatorio.html", "dados.html", "mais.html"):
                 chrome.navigate(origin + page + "?browserOnly")
                 assert chrome.evaluate("document.querySelector('h1') !== null"), page
                 assert chrome.evaluate("document.querySelector('#pwaUpdateBanner')?.hidden"), page
@@ -753,9 +823,13 @@ def main():
             assert not errors, json.dumps(errors[-2:], ensure_ascii=False)
             print("UPDATED OFFLINE: simulator, comparator, report and local data opened without losing scales")
 
+            legacy_scale = {"nome": "Plantão pessoal de teste", "tipo": "ciclo_horas",
+                            "horas_trabalho": 12, "horas_folga": 36}
+            legacy_active = {"version": 1, "flow": "saved", "source": "local",
+                             "scale": legacy_scale, "start": "2026-10-01T18:00"}
             legacy_script = ("window.__legacyPwa=true; window.addEventListener('load',()=>"
                              "navigator.serviceWorker.register('sw.js',{scope:'./',updateViaCache:'none'}));").encode()
-            QuietHandler.worker_override = (ROOT / "docs" / "demo" / "sw.js").read_bytes().replace(b"pwa-7", b"pwa-5")
+            QuietHandler.worker_override = (ROOT / "docs" / "demo" / "sw.js").read_bytes().replace(b"pwa-8", b"pwa-5")
             QuietHandler.pwa_override = legacy_script
             with socket.socket() as legacy_port_socket:
                 legacy_port_socket.bind(("127.0.0.1", 0))
@@ -763,14 +837,21 @@ def main():
             legacy = Chrome(legacy_port, base / "legacy-profile")
             try:
                 legacy.navigate(origin + "simulador.html?browserOnly")
-                legacy.until("navigator.serviceWorker.controller && caches.keys().then(x=>x.some(y=>y.endsWith('pwa-5')))")
+                legacy.until("caches.keys().then(x=>x.some(y=>y.endsWith('pwa-5')))")
+                legacy.navigate(origin + "simulador.html?browserOnly&installed")
+                legacy.until("!!navigator.serviceWorker.controller")
                 assert legacy.evaluate("window.__legacyPwa === true && !document.querySelector('#pwaUpdateBanner')")
-                legacy.evaluate("localStorage.setItem('simulador_escala_demo_v014_local', JSON.stringify([{nome:'Escala anterior',tipo:'ciclo_dias',dias_trabalho:6,dias_folga:3}]))")
-                legacy.evaluate("localStorage.setItem('simulador_escala_active_v1', " + json.dumps(confirmed_record) + ")")
+                legacy.evaluate("localStorage.setItem('simulador_escala_demo_v014_local', " +
+                                json.dumps(json.dumps([legacy_scale], ensure_ascii=False)) + ")")
+                legacy.evaluate("ScaleReferences.set(localStorage," + json.dumps(legacy_scale, ensure_ascii=False) +
+                                ",'local','2026-10-01T18:00')")
+                legacy.evaluate("localStorage.setItem('simulador_escala_active_v1', " +
+                                json.dumps(json.dumps(legacy_active, ensure_ascii=False)) + ")")
+                legacy.evaluate("localStorage.setItem('simulador_escala_theme','light')")
                 legacy.open_tab(origin + "dados.html?browserOnly")
                 QuietHandler.pwa_override = None
                 QuietHandler.worker_override = (ROOT / "docs" / "demo" / "sw.js").read_bytes()
-                assert legacy.evaluate("fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>t.includes('pwa-7'))")
+                assert legacy.evaluate("fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>t.includes('pwa-8'))")
                 legacy.evaluate("navigator.serviceWorker.getRegistration().then(r=>r.update())")
                 legacy.until("navigator.serviceWorker.getRegistration().then(r=>r.waiting?.state==='installed')")
                 assert legacy.evaluate("!document.querySelector('#pwaUpdateBanner')")
@@ -779,14 +860,19 @@ def main():
             legacy = Chrome(legacy_port, base / "legacy-profile")
             try:
                 legacy.navigate(origin + "simulador.html?browserOnly")
-                legacy.until("caches.keys().then(x=>x.some(y=>y.endsWith('pwa-7')))")
+                legacy.until("caches.keys().then(x=>x.some(y=>y.endsWith('pwa-8')))")
                 legacy.until("!!document.querySelector('#pwaUpdateBanner')")
-                assert legacy.evaluate("localStorage.getItem('simulador_escala_demo_v014_local').includes('Escala anterior')")
-                assert legacy.evaluate("localStorage.getItem('simulador_escala_active_v1')") == confirmed_record
-                assert legacy.evaluate("ScaleReferences.read(localStorage).some(x=>x.start === JSON.parse(localStorage.getItem('simulador_escala_active_v1')).start)")
+                legacy.until("document.body.dataset.resultReady === 'true'")
+                assert legacy.evaluate("localStorage.getItem('simulador_escala_demo_v014_local').includes('Plantão pessoal de teste')")
+                assert legacy.evaluate("localStorage.getItem('simulador_escala_active_v1')") == json.dumps(legacy_active, ensure_ascii=False)
+                assert legacy.evaluate("ScaleReferences.read(localStorage).some(x=>x.start === '2026-10-01T18:00')")
+                assert legacy.evaluate("document.querySelector('#startDateTime').value") == "2026-10-01T18:00"
+                assert legacy.evaluate("document.querySelector('#queryDateTime').value.slice(0,10) === dateInputValue(new Date())")
+                assert legacy.evaluate("document.querySelector('#resultTitle').textContent.includes(ScaleCalendarCore.cycleHoursStatus(new Date('2026-10-01T18:00'),new Date(document.querySelector('#queryDateTime').value),12,36))")
+                assert legacy.evaluate("document.documentElement.dataset.theme") == "light"
                 errors = [event for event in legacy.events if event.get("method") == "Runtime.exceptionThrown"]
                 assert not errors, json.dumps(errors[-2:], ensure_ascii=False)
-                print("LEGACY UPDATE: closing old tabs activated the new shell; scales and confirmed query remained")
+                print("LEGACY UPDATE: custom scale, fixed reference, live 12x36 query and theme remained")
             finally:
                 legacy.close()
             chrome.call("Network.emulateNetworkConditions", {

@@ -1,77 +1,32 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Simule ciclos de trabalho, consulte o calendário e salve escalas neste navegador. API FastAPI local opcional.">
-    <title>Simulador de Escala de Trabalho · v0.14.0</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex,follow">
+    <meta name="description" content="Abra o Simulador de Escala de Trabalho ou leia a apresentação do projeto.">
+    <link rel="canonical" href="https://dinox75.github.io/simulador-escala-trabalho/">
+    <title>Abrir aplicativo | Simulador de Escala de Trabalho</title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="experience.css">
-    <script defer src="vendor/lucide-0.468.0.min.js"></script>
-    <script defer src="script.js"></script>
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" type="image/png" href="icons/icon-v5-192.png">
     <link rel="apple-touch-icon" href="icons/icon-v5-192.png">
     <meta name="theme-color" content="#12171f">
+    <script defer src="script.js"></script>
     <script defer src="pwa.js"></script>
 </head>
-<body>
-    <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
-    <header class="site-header" id="siteHeader">
-        <a class="brand" href="index.html" aria-label="Início do Simulador de Escala">
-            <span class="brand-mark" aria-hidden="true">SE</span>
-            <span><strong>Simulador de Escala</strong><small>Mesa de planejamento</small></span>
-        </a>
-        <nav class="nav-links" id="navLinks" aria-label="Navegação principal">
-            <a href="index.html">Início</a>
-            <a href="simulador.html#consultar">Ver minha escala</a>
-            <a href="simulador.html#configurar">Configurar</a>
-            <a href="simulador.html#minhas-escalas">Minhas escalas</a>
-            <a href="comparador.html">Comparar</a>
-            <a href="relatorio.html">Relatório</a>
-            <a href="dados.html">Dados locais</a>
-        </nav>
-        <div class="header-actions">
-            <button class="icon-button" id="themeToggle" type="button" aria-label="Alternar tema claro ou escuro">◐</button>
-            <button class="icon-button mobile-only" id="mobileMenuButton" type="button" aria-label="Abrir menu" aria-expanded="false">☰</button>
-        </div>
+<body class="more-page">
+    <header class="site-header">
+        <a class="brand" href="../" aria-label="Site do Simulador de Escala"><span class="brand-mark" aria-hidden="true">SE</span><span><strong>Simulador de Escala</strong><small>Planejamento pessoal</small></span></a>
+        <div class="header-actions"><button class="icon-button" id="themeToggle" type="button" aria-label="Alternar tema claro ou escuro">◐</button></div>
     </header>
-    <main id="topo">
-        <section class="landing-hero">
-            <div class="landing-copy">
-                <span class="eyebrow"><span class="eyebrow-mark"></span> PLANEJAMENTO DE TURNOS <span class="version-stamp">v0.14.0</span></span>
-                <h1>Entenda sua escala em poucos passos.</h1>
-                <p>Informe quando seu ciclo começou para ver a situação de hoje, a próxima mudança e o calendário. A data de início precisa ser confirmada por você.</p>
-                <div class="hero-actions">
-                    <a class="button primary" href="simulador.html#consultar">Ver minha escala</a>
-                    <a class="button quiet" href="simulador.html#configurar">Configurar uma escala</a>
-                </div>
-                <div class="availability-line"><span class="status-dot"></span> Funciona no navegador e offline após a primeira visita <span class="meta-separator">·</span> dados neste dispositivo</div>
-            </div>
-            <div class="landing-preview" aria-label="Semana ilustrativa de uma escala 5x2">
-                <div class="preview-heading">
-                    <div><span class="mono-kicker">EXEMPLO ILUSTRATIVO</span><h2>5 dias de trabalho <span>/</span> 2 de folga</h2></div>
-                    <span class="preview-type">CONFIRME SEU INÍCIO REAL</span>
-                </div>
-                <div class="preview-calendar">
-                    <div class="preview-weekdays"><span>SEG</span><span>TER</span><span>QUA</span><span>QUI</span><span>SEX</span><span>SÁB</span><span>DOM</span></div>
-                    <div class="preview-days">
-                        <span class="preview-day work-day"><b>Seg</b><small>Trabalho</small></span><span class="preview-day work-day"><b>Ter</b><small>Trabalho</small></span><span class="preview-day work-day"><b>Qua</b><small>Trabalho</small></span><span class="preview-day work-day"><b>Qui</b><small>Trabalho</small></span><span class="preview-day work-day"><b>Sex</b><small>Trabalho</small></span><span class="preview-day off-day"><b>Sáb</b><small>Folga</small></span><span class="preview-day off-day"><b>Dom</b><small>Folga</small></span>
-                    </div>
-                </div>
-                <div class="preview-legend"><span><i class="legend-square work-square"></i> Trabalho</span><span><i class="legend-square off-square"></i> Folga</span><small>Esta semana é um exemplo. Seu calendário depende do início informado.</small></div>
-            </div>
-        </section>
-        <section class="how-it-works" aria-label="Como começar">
-            <div class="how-step"><span>01</span><div><strong>Escolha um modelo</strong><small>5x2, 12x36 ou uma alternativa com duas folgas.</small></div></div>
-            <div class="how-step"><span>02</span><div><strong>Confirme quando começou</strong><small>Data e, no 12x36, hora real de início.</small></div></div>
-            <div class="how-step"><span>03</span><div><strong>Veja e guarde</strong><small>Confira hoje, próximos dias e calendário.</small></div></div>
-        </section>
-        <section class="portfolio-note">
-            <div><span class="mono-kicker">DEMO TÉCNICA</span><p>Interface web, API FastAPI e persistência local em JSON. O modo público salva escalas neste navegador; a API é uma demonstração local para uma pessoa usuária.</p></div>
-            <a class="text-link" href="documentacao.html">Ver documentação <i data-lucide="arrow-right"></i></a>
-        </section>
+    <main class="more-main" id="topo">
+        <p class="mono-kicker">COMECE POR AQUI</p>
+        <h1>Abra sua escala</h1>
+        <p>O aplicativo instalado abre diretamente na sua consulta. Se você ainda não configurou uma escala, informe a data real de início antes de ver qualquer resultado.</p>
+        <div class="hero-actions"><a class="button primary" href="simulador.html#consultar">Abrir aplicativo</a><a class="button quiet" href="../">Conhecer o projeto</a></div>
+        <p><a href="privacidade.html">Privacidade</a> · <a href="termos.html">Termos</a></p>
     </main>
-    <footer class="site-footer"><span>Simulador de Escala de Trabalho · demo v0.14.0</span><div><a href="roadmap.html">Roadmap</a><a href="termos.html">Termos</a></div></footer>
 </body>
 </html>
