@@ -1168,11 +1168,17 @@ function renderCalendar() {
         const displayStatus = status === "Trabalhando" ? "Trabalho" : status;
         const current = value === selectedDate;
         const todayClass = value === today ? "is-today" : "";
-        const visibleStatus = spec.type === TIPO_CICLO_HORAS
-            ? '<span class="calendar-time">' + escapeHtml(timeLabel) + '</span><span class="calendar-status">' + escapeHtml(displayStatus) + '</span>'
-            : escapeHtml(displayStatus);
+        const visibleTime = spec.type === TIPO_CICLO_HORAS
+            ? '<span class="calendar-time">' + escapeHtml(timeLabel) + '</span>' : "";
+        const compactWork = view === "month" && status === "Trabalhando";
+        const visibleStatus = compactWork
+            ? '<span class="calendar-label-wide">Trabalho</span><span class="calendar-label-compact">Trab.</span>'
+            : '<span>' + escapeHtml(displayStatus) + '</span>';
+        const projection = !before ? "" : view === "month"
+            ? '<span class="before-start-label calendar-label-wide">Projeção</span><span class="before-start-label calendar-label-compact">Proj.</span>'
+            : '<span class="before-start-label">Projeção</span>';
         const weekday = view === "month" ? "" : '<span class="calendar-inline-weekday">' + weekdays[date.getDay()] + '</span>';
-        return '<button type="button" class="calendar-day ' + getTurnClass(status) + ' ' + (current ? "is-query-date" : "") + ' ' + todayClass + '" data-calendar-date="' + value + '" aria-pressed="' + current + '" aria-label="' + escapeHtml(formatDate(date) + ': ' + label + (current ? ', data consultada' : '') + (value === today ? ', hoje' : '')) + '"><strong>' + weekday + date.getDate() + '<span>' + (current ? "Sel." : value === today ? "Hoje" : "") + '</span></strong><small>' + visibleStatus + (before ? '<span class="before-start-label">Projeção</span>' : '') + '</small></button>';
+        return '<button type="button" class="calendar-day ' + getTurnClass(status) + ' ' + (current ? "is-query-date" : "") + ' ' + todayClass + '" data-calendar-date="' + value + '" aria-pressed="' + current + '" aria-label="' + escapeHtml(formatDate(date) + ': ' + label + (current ? ', data consultada' : '') + (value === today ? ', hoje' : '')) + '"><strong>' + weekday + date.getDate() + '<span>' + (current ? "Sel." : value === today ? "Hoje" : "") + '</span></strong><small>' + visibleTime + visibleStatus + projection + '</small></button>';
     });
     const last = dates[dates.length - 1];
     elements.calendarMonth.textContent = view === "month" ? formatMonth(state.calendarView) :
