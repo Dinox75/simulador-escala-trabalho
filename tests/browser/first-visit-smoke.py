@@ -53,6 +53,46 @@ def test_first_visit(browser, url, width):
     page.get_by_label("Qual data e hora você quer consultar?").fill("2026-10-02T06:00")
     page.get_by_role("button", name="Consultar data", exact=True).click()
     expect(page.locator("#resultTitle")).to_contain_text("Folga")
+
+    # Keep the keyboard position when a day selection rebuilds the calendar.
+    page.get_by_role("button", name="7 dias", exact=True).click()
+    day = page.locator('#calendarGrid [data-calendar-date="2026-10-03"]')
+    day.focus()
+    day.press("Enter")
+    expect(day).to_have_attribute("aria-pressed", "true")
+    expect(day).to_be_focused()
+    day.press("Tab")
+    next_day = page.locator('#calendarGrid [data-calendar-date="2026-10-04"]')
+    expect(next_day).to_be_focused()
+    next_day.press("Space")
+    expect(next_day).to_have_attribute("aria-pressed", "true")
+    expect(next_day).to_be_focused()
+
+    page.get_by_role("button", name="Mês", exact=True).click()
+    projected = page.locator('#calendarGrid [data-calendar-date="2026-10-01"]')
+    expect(projected).to_have_accessible_name("01/10/2026: 06:00 · Folga · anterior ao início, projeção não confirmada")
+    if width <= 420:
+        time = projected.get_by_text("06:00", exact=True)
+        assert time.evaluate("(el) => parseFloat(getComputedStyle(el).fontSize)") >= 10
+        expect(projected.get_by_text("Proj.", exact=True)).to_be_visible()
+        expect(page.get_by_text("Proj. = antes do início", exact=True)).to_be_visible()
+        assert projected.evaluate("""day => [...day.querySelectorAll('small span')].every(el => {
+            if (!el.getClientRects().length) return true;
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            const cell = day.getBoundingClientRect();
+            const text = [...range.getClientRects()].filter(r => r.width > 0);
+            return text.length === 1 && text[0].right <= cell.right;
+        })""")
+    else:
+        expect(projected.get_by_text("Projeção", exact=True)).to_be_visible()
+
+    page.get_by_label("Qual data e hora você quer consultar?").fill("2026-10-03T20:00")
+    page.get_by_role("button", name="Consultar data", exact=True).click()
+    working = page.locator('#calendarGrid [data-calendar-date="2026-10-03"]')
+    expect(working).to_have_accessible_name("03/10/2026: 20:00 · Trabalhando, data consultada")
+    expect(working.get_by_text("Trab." if width <= 420 else "Trabalho", exact=True)).to_be_visible()
+
     page.get_by_role("button", name="Guardar esta consulta").click()
     expect(page.locator("#guideSaveFeedback")).to_contain_text("Consulta e referência guardadas")
     page.goto(url + "demo/simulador.html#consultar")
