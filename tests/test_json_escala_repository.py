@@ -129,12 +129,15 @@ def test_arquivo_invalido_impede_leitura_e_gravacao_sem_alterar_bytes(tmp_path, 
     assert caminho.read_bytes() == conteudo
 
 
-def test_estrutura_incompativel_impede_escrita(tmp_path):
+@pytest.mark.parametrize("tipo", ["tipo_desconhecido", None, ["ciclo_dias"], {"tipo": "ciclo_dias"}])
+def test_tipo_incompativel_impede_leitura_e_escrita(tmp_path, tipo):
     caminho = tmp_path / "escalas.json"
-    conteudo = json.dumps([{"nome": "Escala antiga", "tipo": "tipo_desconhecido"}]).encode()
+    conteudo = json.dumps([{"nome": "Escala antiga", "tipo": tipo}]).encode()
     caminho.write_bytes(conteudo)
     repository = JsonEscalaRepository(caminho)
 
+    with pytest.raises(EscalaRepositoryError, match="Tipo de escala inválido"):
+        repository.listar()
     with pytest.raises(EscalaRepositoryError, match="Tipo de escala inválido"):
         repository.salvar_todos([])
 

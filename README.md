@@ -95,6 +95,12 @@ A aplicação começou como um simulador de escala `6x3` no terminal, mas evolui
 
 O foco do projeto é transformar uma necessidade comum de consulta de escala em uma solução técnica organizada, testável e com potencial de evolução para produto.
 
+### Teste rápido sem instalar nada
+
+1. Abra o [simulador no navegador](https://dinox75.github.io/simulador-escala-trabalho/demo/simulador.html).
+2. Escolha **5x2** ou **12x36** e informe quando a sua sequência realmente começou.
+3. Confira a situação de hoje e a próxima mudança. Se quiser guardar a consulta, lembre-se de que ela não sincroniza entre dispositivos.
+
 ---
 
 ## 🚀 Versão atual
@@ -1109,7 +1115,7 @@ A v0.14.0 inclui simulação de escalas salvas por nome pela API para os três t
 
 ## 📄 Licença
 
-Este projeto está sob licença MIT.
+Este repositório utiliza a [Licença Proprietária de Uso Não Comercial](LICENSE). Consulte o arquivo de licença para conhecer as permissões de estudo e avaliação. O uso comercial, corporativo ou institucional exige autorização prévia, expressa e por escrito do autor.
 
 ---
 
