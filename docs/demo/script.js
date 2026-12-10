@@ -1179,8 +1179,15 @@ function renderCalendar() {
         `${formatDate(dates[0])} – ${formatDate(last)}`;
     elements.calendarGrid.dataset.view = view;
     elements.calendarGrid.setAttribute("aria-label", `Calendário: ${elements.calendarMonth.textContent}`);
+    // Replacing the grid also replaces the focused day. Restore only focus
+    // that was already in the grid, so other controls keep their position.
+    const focusedDate = elements.calendarGrid.contains(document.activeElement)
+        ? document.activeElement.dataset.calendarDate : null;
     elements.calendarGrid.innerHTML = (view === "month"
         ? weekdays.map((day) => '<div class="calendar-weekday" aria-hidden="true">' + day + '</div>') : []).concat(cells).join("");
+    if (focusedDate) {
+        elements.calendarGrid.querySelector(`[data-calendar-date="${CSS.escape(focusedDate)}"]`)?.focus({ preventScroll: true });
+    }
     if (elements.calendarContext) {
         elements.calendarContext.textContent = spec.type === TIPO_CICLO_HORAS
             ? "Ciclo por horas consultado às " + spec.query.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) + "; o status pode mudar dentro do mesmo dia. Os períodos acima mostram os horários exatos."
