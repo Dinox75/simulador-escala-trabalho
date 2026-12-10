@@ -14,6 +14,9 @@
     <meta property="og:image:alt" content="Captura da consulta e do calendário do Simulador de Escala de Trabalho">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" type="image/png" href="demo/icons/icon-v5-192.png">
+    <link rel="stylesheet" href="assets/exemplo-escala.css">
+    <script defer src="demo/calendar-core.js"></script>
+    <script defer src="assets/exemplo-escala.js"></script>
     <title>Simulador de Escala de Trabalho | Consulte turnos e folgas</title>
     <style>
         :root { color-scheme: dark; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; background: #101923; color: #eef5fa; }
@@ -38,9 +41,6 @@
         .button.primary { border-color: #75bdf2; background: #2579b9; color: #fff; }
         .button:hover { background: #245a83; }
         .caption, .fine { color: #adc3d2; font-size: .82rem; }
-        .preview { width: min(100%, 390px); justify-self: center; margin: 0; padding: 12px; border: 1px solid #3d6078; border-radius: 18px; background: #1a2a38; box-shadow: 0 25px 65px #030a1266; }
-        .preview img { display: block; width: 100%; height: auto; max-height: 560px; object-fit: contain; border-radius: 10px; }
-        .preview figcaption { margin: 10px 4px 2px; color: #c6d7e4; font-size: .8rem; }
         section.block { padding: 54px 0; border-top: 1px solid #30475b; }
         h2 { margin: 0 0 12px; font-size: clamp(1.5rem, 3vw, 2.3rem); line-height: 1.2; }
         .block > p, .block .intro { max-width: 70ch; color: #c3d5e3; }
@@ -56,7 +56,7 @@
         footer { padding: 30px 0 60px; border-top: 1px solid #30475b; color: #b3c6d4; font-size: .86rem; }
         footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; }
         footer nav { display: flex; flex-wrap: wrap; gap: 16px; }
-        @media (max-width: 760px) { .hero { grid-template-columns: 1fr; padding-top: 46px; } .preview { max-width: 520px; } .use-cases, .steps { grid-template-columns: 1fr; } .topnav { gap: 10px; } }
+        @media (max-width: 760px) { .hero { grid-template-columns: 1fr; padding-top: 46px; } .use-cases, .steps { grid-template-columns: 1fr; } .topnav { gap: 10px; } }
         @media (max-width: 390px) { .wrap { width: min(100% - 28px, 1120px); } .topbar { align-items: flex-start; flex-direction: column; padding: 14px 0; } .actions .button { width: 100%; } }
         @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
     </style>
@@ -64,8 +64,8 @@
 <body>
     <header>
         <div class="topbar wrap">
-            <a class="brand" href="./"><img src="demo/icons/icon-v5-192.png" width="40" height="40" alt=""><span>Simulador de Escala de Trabalho</span></a>
-            <nav class="topnav" aria-label="Site"><a href="#como-funciona">Como funciona</a><a href="#exemplos">Exemplos</a><a href="demo/sobre.html">Sobre</a><a href="demo/documentacao.html">Documentação</a></nav>
+            <a class="brand" href="./"><img src="demo/icons/icon-v5-192.png" width="40" height="40" alt=""><span>Escalou</span></a>
+            <nav class="topnav" aria-label="Site"><a href="#como-funciona">Como funciona</a><a href="demo/simulador.html#consultar">Minha escala salva</a></nav>
         </div>
     </header>
     <main>
@@ -73,11 +73,26 @@
             <div>
                 <span class="eyebrow">Calendário pessoal de turnos</span>
                 <h1>Saiba quando trabalha e quando folga.</h1>
-                <p class="lead">Informe a data em que sua sequência começou. O aplicativo mostra a situação atual, a próxima mudança e os dias seguintes. Sua referência fica guardada neste navegador para consultas futuras.</p>
-                <div class="actions"><a class="button primary" href="demo/simulador.html#consultar">Abrir o aplicativo</a><a class="button" href="demo/simulador.html#configurar">Configurar minha escala</a></div>
-                <p class="caption">Funciona sem conta. Depois da primeira visita online, a PWA pode ser usada offline. Os dados locais não são sincronizados.</p>
+                <p class="lead">Teste um exemplo ou monte sua escala: escolha um ciclo, diga quando ele começou e veja os dias de trabalho e folga no calendário.</p>
+                <div class="actions"><a class="button primary" id="testExample" href="#calendario-exemplo">Testar com exemplo</a><a class="button" href="demo/simulador.html#configurar">Montar minha escala</a></div>
+                <p class="caption">Sem conta. Se você guardar sua escala, ela fica neste navegador.</p>
             </div>
-            <figure class="preview"><img src="assets/previa-calendario.webp" width="390" height="740" alt="Captura real do aplicativo mostrando trabalho, folga e calendário de três dias" decoding="async"><figcaption>Exemplo da tela de consulta; sua escala começa apenas na data que você confirmar.</figcaption></figure>
+            <section class="demo-card" id="calendario-exemplo" tabindex="-1" aria-labelledby="exampleHeading">
+                <div class="demo-kicker">DADOS FICTÍCIOS · 07 A 13 DEZ 2026</div>
+                <h2 id="exampleHeading">Experimente o calendário</h2>
+                <p id="exampleHint">Escolha um ciclo e veja o que acontece em cada dia.</p>
+                <div class="demo-controls" id="exampleControls" hidden>
+                    <div class="demo-modes" role="group" aria-label="Ciclo de exemplo">
+                        <button type="button" data-example-mode="days" aria-pressed="true">5×2</button>
+                        <button type="button" data-example-mode="hours" aria-pressed="false">12×36</button>
+                    </div>
+                    <p class="demo-note" id="exampleRule"></p>
+                    <div class="demo-days" id="exampleDays" role="group" aria-label="Datas de exemplo"></div>
+                    <div class="demo-detail" id="exampleDetail" role="status" aria-atomic="true"></div>
+                </div>
+                <p class="demo-fallback" id="exampleFallback">No 5×2 deste exemplo, o primeiro dia de trabalho é segunda, 7/12. Sábado (12/12) e domingo (13/12) são folgas.</p>
+                <a class="demo-link" href="demo/simulador.html#configurar">Usar minhas próprias datas →</a>
+            </section>
         </div>
         <section class="block wrap" id="exemplos">
             <h2>Do ciclo simples ao plantão por horas</h2>
@@ -96,6 +111,6 @@
             <div class="install"><div><h2>Leve o calendário com você</h2><p>No Chrome para Android, use a opção de instalar quando aparecer. No Safari do iPhone, use Compartilhar → Adicionar à Tela de Início.</p><p class="fine">Faça backup antes de trocar ou limpar o navegador. A API de demonstração é apenas local.</p></div><a class="button primary" href="demo/simulador.html">Abrir PWA</a></div>
         </section>
     </main>
-    <footer><div class="wrap"><span>Projeto independente em teste · Simulador de Escala de Trabalho</span><nav aria-label="Informações"><a href="demo/privacidade.html">Privacidade</a><a href="demo/termos.html">Termos</a><a href="demo/dados.html">Dados no dispositivo</a><a href="demo/documentacao.html">Documentação técnica</a></nav></div></footer>
+    <footer><div class="wrap"><span>Projeto independente em teste · Simulador de Escala de Trabalho</span><nav aria-label="Informações"><a href="demo/sobre.html">Sobre</a><a href="demo/privacidade.html">Privacidade</a><a href="demo/termos.html">Termos</a><a href="demo/dados.html">Dados no dispositivo</a><a href="demo/documentacao.html">Documentação técnica</a></nav></div></footer>
 </body>
 </html>

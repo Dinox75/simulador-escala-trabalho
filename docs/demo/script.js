@@ -408,6 +408,7 @@ function setGuideStep(step) {
     if (progress) progress.textContent = step === 0 ? "Comece por aqui"
         : `Etapa ${step} de 3 · ${["", "Escolher", "Informar início", "Conferir e guardar"][step]}`;
     document.body.classList.toggle("guide-simple", step === 2 && state.guide.flow !== "custom");
+    document.body.classList.toggle("guide-first-start", step === 2 && state.guide.firstStart === true && state.guide.flow !== "custom");
 }
 
 function invalidateSimulatorResult() {
@@ -451,6 +452,7 @@ function selectGuideFlow(flow) {
     const model = PREDEFINED_MODELS.find((item) => item.id === id);
     if (!model || !["admin", "hours", "alternative"].includes(flow)) return;
     state.guide.flow = flow;
+    state.guide.firstStart = true;
     state.guide.restoredActive = false;
     state.guide.queryMode = "now";
     applyModelToSimulator(model);
@@ -566,6 +568,7 @@ function restoreConfirmedSelection(simulate = true) {
     const record = state.guide.active;
     if (!record) { setGuideStep(1); return; }
     state.guide.flow = record.flow;
+    state.guide.firstStart = false;
     state.guide.restoredActive = true;
     state.guide.queryMode = "now";
     focusCalendarOn(new Date());
@@ -949,7 +952,7 @@ function renderDynamicFields() {
         elements.dynamicFields.innerHTML = `
             <div class="field-grid">
                 <label>
-                    Data de início da sequência · data e hora
+                    Quando começou o primeiro plantão?
                     <input id="startDateTime" type="datetime-local" required>
                 </label>
                 <p class="field-help">No 12x36, começar às 18:00 significa trabalhar até as 06:00 do dia seguinte. Um mesmo dia pode ter trabalho e folga.</p>
@@ -978,7 +981,7 @@ function renderDynamicFields() {
         elements.dynamicFields.innerHTML = `
             <div class="field-grid">
                 <label>
-                    Data de início da sequência
+                    Quando começou a sequência?
                     <input id="startDate" type="date" required>
                 </label>
                 <label class="field-advanced field-query">
@@ -999,7 +1002,7 @@ function renderDynamicFields() {
     elements.dynamicFields.innerHTML = `
         <div class="field-grid">
             <label>
-                Data de início da sequência
+                Quando começou a sequência?
                 <input id="startDate" type="date" required>
             </label>
             <label class="field-advanced field-query">
@@ -1310,8 +1313,14 @@ function showResult(title, description, items) {
             ? "Antes da referência confirmada: não há próxima mudança confirmada."
             : next ? `Próxima mudança: ${spec.type === TIPO_CICLO_HORAS ? formatDateTime(next) : formatDate(next)}.`
                 : "Sem mudança na sequência configurada.";
+        const isFirstResult = state.guide.firstStart;
+        state.guide.firstStart = false;
         renderGuideReview();
         setGuideStep(3);
+        if (isFirstResult) {
+            elements.resultTitle.setAttribute("tabindex", "-1");
+            elements.resultTitle.focus();
+        }
     }
 
     renderTimeline(items);
@@ -1324,6 +1333,13 @@ function renderGuideReview() {
     const summary = $("#guideResultSummary");
     if (!summary) return;
     const spec = getSimulatorSpec();
+    const reviewDate = $("#reviewDate");
+    if (reviewDate) {
+        const hours = spec.type === TIPO_CICLO_HORAS;
+        reviewDate.type = hours ? "datetime-local" : "date";
+        reviewDate.value = $(hours ? "#queryDateTime" : "#queryDate").value;
+        $("#reviewDateForm label").textContent = hours ? "Qual data e hora você quer consultar?" : "Qual data você quer consultar?";
+    }
     const status = statusForDate(spec, spec.query);
     const before = window.ScaleCalendarCore.beforeStart(spec, spec.query,
         spec.type === TIPO_CICLO_HORAS ? formatTime(spec.query) : "00:00");
@@ -3568,6 +3584,17 @@ function configureEvents() {
     $("#guideForget")?.addEventListener("click", forgetConfirmedSelection);
     $("#guideForgetReview")?.addEventListener("click", forgetConfirmedSelection);
     $("#guideNow")?.addEventListener("click", () => consultNow());
+    $("#reviewDateForm")?.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const hours = state.selectedType === TIPO_CICLO_HORAS;
+        const input = $("#reviewDate");
+        const query = hours ? parseDateTimeInput(input.value) : parseDateInput(input.value);
+        if (Number.isNaN(query.getTime())) return;
+        $(hours ? "#queryDateTime" : "#queryDate").value = input.value;
+        state.guide.queryMode = "manual";
+        focusCalendarOn(query);
+        elements.simulatorForm.requestSubmit();
+    });
     $("#guideConfigure")?.addEventListener("click", () => { invalidateSimulatorResult(); setGuideStep(1); });
     $("#guideBack")?.addEventListener("click", () => { invalidateSimulatorResult(); setGuideStep(1); });
     $("#guideCorrect")?.addEventListener("click", () => { invalidateSimulatorResult(); setGuideStep(2); });
