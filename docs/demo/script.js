@@ -7,16 +7,7 @@ const MAX_SEQUENCE_LENGTH = 60;
 const MAX_VISIBLE_DAYS = 60;
 
 function getOperationMode() {
-    const host = window.location.hostname.toLowerCase();
-    const forcedBrowserOnly = new URLSearchParams(window.location.search).has("browserOnly");
-    const isPublicPages = host === "github.io" || host.endsWith(".github.io");
-    const isLocalStaticServer = window.location.protocol === "http:"
-        && (host === "localhost" || host === "127.0.0.1" || host === "[::1]")
-        && window.location.port !== "8000";
-
-    return !forcedBrowserOnly && !isPublicPages && isLocalStaticServer
-        ? "local-api-optional"
-        : "browser-only";
+    return window.ScaleRuntimeMode?.resolve(window.location) ?? "browser-only";
 }
 
 function canUseLocalApi() {

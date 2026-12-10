@@ -501,6 +501,8 @@ Sem API, escalas personalizadas ficam no armazenamento local do navegador. A API
 
 O projeto evoluiu para uma estrutura em camadas, separando responsabilidades e facilitando manutenção.
 
+Veja também o [mapa da arquitetura web, as etapas e os critérios ligados à ISO](docs/ARQUITETURA-E-QUALIDADE.md).
+
 ```mermaid
 flowchart TD
     A[main.py / CLI] --> B[interface.py]

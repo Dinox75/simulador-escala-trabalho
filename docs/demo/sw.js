@@ -1,10 +1,10 @@
 /* Bump this name whenever a cached page or asset changes. Keep each shell complete. */
 const CACHE_PREFIX = "simulador-demo-shell-";
-const CACHE_NAME = `${CACHE_PREFIX}pwa-9`;
+const CACHE_NAME = `${CACHE_PREFIX}pwa-10`;
 const SHELL = [
     "./", "index.html", "simulador.html", "comparador.html", "relatorio.html",
     "dados.html", "mais.html", "modelos.html", "documentacao.html", "sobre.html",
-    "roadmap.html", "termos.html", "privacidade.html", "style.css", "experience.css", "script.js",
+    "roadmap.html", "termos.html", "privacidade.html", "style.css", "experience.css", "runtime-mode.js", "script.js",
     "calendar-core.js", "active-selection.js", "report-core.js", "report-xlsx.js",
     "backup-core.js", "reference-core.js", "dados.js", "pwa.js", "manifest.webmanifest",
     "icons/icon-192.png", "icons/icon-512.png",
