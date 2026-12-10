@@ -9,6 +9,7 @@ import csv
 import json
 import os
 import pathlib
+import re
 import socket
 import struct
 import subprocess
@@ -22,6 +23,28 @@ from urllib.parse import urlparse
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 BROWSER = os.environ.get("SIMULADOR_BROWSER", r"C:\Program Files\Google\Chrome\Application\chrome.exe")
+
+WORKER = (ROOT / "docs" / "demo" / "sw.js").read_bytes()
+CACHE_PATTERN = rb"(?<=CACHE_PREFIX\}pwa-)\d+"
+CACHE_RELEASE = re.search(CACHE_PATTERN, WORKER)
+if CACHE_RELEASE is None:
+    raise RuntimeError("Versão de cache não encontrada em sw.js")
+CURRENT_CACHE_VERSION = int(CACHE_RELEASE.group())
+NEXT_CACHE_VERSION = CURRENT_CACHE_VERSION + 1
+LEGACY_CACHE_VERSION = 5
+
+
+def worker_version(version):
+    return re.sub(CACHE_PATTERN, str(version).encode("ascii"), WORKER, count=1)
+
+
+def cache_exists(version):
+    return f"caches.keys().then(keys=>keys.includes('simulador-demo-shell-pwa-{version}'))"
+
+
+def worker_serves(version):
+    return "fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>t.includes(" + json.dumps(f"CACHE_PREFIX}}pwa-{version}`") + "))"
+
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
@@ -214,7 +237,7 @@ def main():
             for script in scripts:
                 chrome.evaluate("new Function(" + json.dumps(script.read_text(encoding="utf-8")) + "); true")
             print("JAVASCRIPT SYNTAX:", len(scripts), "demo scripts compiled in Chrome")
-            chrome.until("navigator.serviceWorker?.controller && caches.keys().then(x=>x.some(y=>y.includes('pwa-9')))")
+            chrome.until("navigator.serviceWorker?.controller && " + cache_exists(CURRENT_CACHE_VERSION))
             scope = chrome.evaluate("navigator.serviceWorker.getRegistration().then(r=>r.scope)")
             assert scope == origin, scope
             install_errors = chrome.call("Page.getInstallabilityErrors").get("installabilityErrors", [])
@@ -753,9 +776,9 @@ def main():
             chrome.evaluate("window.__keepMarker = 'second tab stayed open'", session_id=second_tab)
             confirmed_references = chrome.evaluate("localStorage.getItem('simulador_escala_references_v1')", session_id=second_tab)
             assert confirmed_references
-            new_worker = (ROOT / "docs" / "demo" / "sw.js").read_bytes().replace(b"pwa-9", b"pwa-10")
+            new_worker = worker_version(NEXT_CACHE_VERSION)
             QuietHandler.worker_override = new_worker
-            assert chrome.evaluate("fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>t.includes('pwa-10'))")
+            assert chrome.evaluate(worker_serves(NEXT_CACHE_VERSION))
             chrome.evaluate("navigator.serviceWorker.getRegistration().then(r=>r.update())")
             chrome.until("navigator.serviceWorker.getRegistration().then(r=>r.waiting?.state==='installed')")
             chrome.until("document.querySelector('#pwaUpdateBanner')?.hidden === false")
@@ -805,7 +828,7 @@ def main():
             chrome.until("document.querySelector('#pwaUpdateBanner')?.hidden === false", session_id=second_tab)
             chrome.evaluate("document.querySelector('#pwaUpdateBanner .button.primary').click()", session_id=second_tab)
             time.sleep(.5)
-            chrome.until("caches.keys().then(x=>x.some(y=>y.endsWith('pwa-10')))", session_id=second_tab)
+            chrome.until(cache_exists(NEXT_CACHE_VERSION), session_id=second_tab)
             assert chrome.evaluate("localStorage.getItem('simulador_escala_demo_v014_local').includes('Restaurada 12x36')")
             assert chrome.evaluate("localStorage.getItem('simulador_escala_active_v1')") == confirmed_record
             assert chrome.evaluate("localStorage.getItem('simulador_escala_references_v1')") == confirmed_references
@@ -829,7 +852,7 @@ def main():
                              "scale": legacy_scale, "start": "2026-10-01T18:00"}
             legacy_script = ("window.__legacyPwa=true; window.addEventListener('load',()=>"
                              "navigator.serviceWorker.register('sw.js',{scope:'./',updateViaCache:'none'}));").encode()
-            QuietHandler.worker_override = (ROOT / "docs" / "demo" / "sw.js").read_bytes().replace(b"pwa-9", b"pwa-5")
+            QuietHandler.worker_override = worker_version(LEGACY_CACHE_VERSION)
             QuietHandler.pwa_override = legacy_script
             with socket.socket() as legacy_port_socket:
                 legacy_port_socket.bind(("127.0.0.1", 0))
@@ -837,7 +860,7 @@ def main():
             legacy = Chrome(legacy_port, base / "legacy-profile")
             try:
                 legacy.navigate(origin + "simulador.html?browserOnly")
-                legacy.until("caches.keys().then(x=>x.some(y=>y.endsWith('pwa-5')))")
+                legacy.until(cache_exists(LEGACY_CACHE_VERSION))
                 legacy.navigate(origin + "simulador.html?browserOnly&installed")
                 legacy.until("!!navigator.serviceWorker.controller")
                 assert legacy.evaluate("window.__legacyPwa === true && !document.querySelector('#pwaUpdateBanner')")
@@ -850,8 +873,8 @@ def main():
                 legacy.evaluate("localStorage.setItem('simulador_escala_theme','light')")
                 legacy.open_tab(origin + "dados.html?browserOnly")
                 QuietHandler.pwa_override = None
-                QuietHandler.worker_override = (ROOT / "docs" / "demo" / "sw.js").read_bytes()
-                assert legacy.evaluate("fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>t.includes('pwa-9'))")
+                QuietHandler.worker_override = WORKER
+                assert legacy.evaluate(worker_serves(CURRENT_CACHE_VERSION))
                 legacy.evaluate("navigator.serviceWorker.getRegistration().then(r=>r.update())")
                 legacy.until("navigator.serviceWorker.getRegistration().then(r=>r.waiting?.state==='installed')")
                 assert legacy.evaluate("!document.querySelector('#pwaUpdateBanner')")
@@ -860,7 +883,7 @@ def main():
             legacy = Chrome(legacy_port, base / "legacy-profile")
             try:
                 legacy.navigate(origin + "simulador.html?browserOnly")
-                legacy.until("caches.keys().then(x=>x.some(y=>y.endsWith('pwa-9')))")
+                legacy.until(cache_exists(CURRENT_CACHE_VERSION))
                 legacy.until("!!document.querySelector('#pwaUpdateBanner')")
                 legacy.until("document.body.dataset.resultReady === 'true'")
                 assert legacy.evaluate("localStorage.getItem('simulador_escala_demo_v014_local').includes('Plantão pessoal de teste')")
