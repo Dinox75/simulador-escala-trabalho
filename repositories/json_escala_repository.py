@@ -85,7 +85,7 @@ class JsonEscalaRepository(EscalaRepository):
                     f"Registro de escala inválido no índice {indice}: esperado objeto."
                 )
             tipo = item.get("tipo", TIPO_CICLO_DIAS)
-            if tipo not in TIPOS_ESCALA:
+            if not isinstance(tipo, str) or tipo not in TIPOS_ESCALA:
                 raise EscalaRepositoryError(
                     f"Tipo de escala inválido no índice {indice}: {tipo!r}."
                 )

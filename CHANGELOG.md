@@ -1,3 +1,11 @@
+## [Não lançado]
+
+### Corrigido
+
+- O armazenamento JSON sinaliza tipos de escala incompatíveis sem sobrescrever o arquivo original.
+- O README aponta para a licença vigente no repositório, sem alterar seu conteúdo.
+
+---
 
 ## [v0.14.0] - Simulação de escalas salvas pela API
 
