@@ -153,3 +153,13 @@
     .alternative-week span { font-size: .58rem; }
     .calendar-nav .today-button { font-size: .65rem; }
 }
+
+/* The first task should not compete with a calendar that has no result yet. */
+.simulator-page[data-result-ready="false"] .planner-workspace {
+    grid-template-columns: minmax(0, 1fr);
+}
+.simulator-page[data-result-ready="false"] .calendar-workspace,
+.guide-first-start .guide-panel .field-query { display: none; }
+.simulator-page[data-result-ready="false"] .planner-sidebar { grid-row: auto; }
+.review-date-form { display: grid; gap: 8px; margin-block: 12px; }
+.review-date-form input { min-width: 0; width: 100%; }

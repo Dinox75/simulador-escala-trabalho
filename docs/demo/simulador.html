@@ -45,7 +45,7 @@
             <aside class="planner-sidebar" aria-label="Configuração da escala">
                 <div class="guide-progress" id="guideProgress" aria-live="polite">Comece por aqui</div>
                 <section class="control-section guide-panel" id="guideEntry">
-                    <h2>O que você quer fazer?</h2>
+                    <h2>Veja quando você trabalha e folga</h2>
                     <p id="activeScaleSummary" class="active-scale-summary"></p>
                     <button class="button quiet full" id="guideView" type="button" hidden>Ver minha escala</button>
                     <button class="button primary full" id="guideConfigure" type="button">Configurar uma escala</button>
@@ -61,7 +61,7 @@
                 </section>
                 <section class="control-section cycle-settings guide-panel" id="guideConfig" hidden>
                     <h2 id="guideSelectedModel">Configure sua escala</h2>
-                    <p class="guide-help">Na data de início da sequência acontece o primeiro turno mostrado abaixo. A sequência se repete a partir dela. A data consultada serve apenas para ver o resultado.</p>
+                    <p class="guide-help">Informe quando aconteceu o primeiro dia ou turno da sequência. Não use a data que quer consultar: você escolhe essa data depois, no resultado.</p>
                     <div id="alternativeDays" class="alternative-days" hidden>
                         <label>Primeiro dia de folga na semana
                             <select id="alternativeOffStart">
@@ -86,6 +86,11 @@
                     <h2>Confira sua consulta</h2>
                     <p id="guideResultSummary" class="guide-result-summary"></p>
                     <p class="guide-help">O calendário e a lista mostram uma projeção a partir do início informado. Confira se ele corresponde à sua escala real.</p>
+                    <form class="review-date-form" id="reviewDateForm">
+                        <label for="reviewDate">Qual data você quer consultar?</label>
+                        <input id="reviewDate" type="date" required>
+                        <button class="button quiet" type="submit">Consultar data</button>
+                    </form>
                     <button class="button quiet full" id="guideNow" type="button">Consultar agora</button>
                     <button class="button primary full" id="guideSave" type="button">Guardar esta consulta</button>
                     <p id="guideSaveFeedback" class="form-feedback" role="status" aria-live="polite"></p>
