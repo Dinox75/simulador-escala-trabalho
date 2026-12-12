@@ -5,7 +5,7 @@ const SHELL = [
     "./", "index.html", "simulador.html", "comparador.html", "relatorio.html",
     "dados.html", "mais.html", "modelos.html", "documentacao.html", "sobre.html",
     "roadmap.html", "termos.html", "privacidade.html", "style.css", "experience.css", "orbita-theme.css", "orbital-week.css", "orbital-week.js", "script.js",
-    "calendar-core.js", "active-selection.js", "report-core.js", "report-xlsx.js",
+    "runtime-mode.js", "calendar-core.js", "active-selection.js", "report-core.js", "report-xlsx.js",
     "backup-core.js", "reference-core.js", "dados.js", "pwa.js", "manifest.webmanifest",
     "icons/icon-192.png", "icons/icon-512.png",
     "icons/icon-maskable-192.png", "icons/icon-maskable-512.png",
