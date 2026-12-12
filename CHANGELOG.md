@@ -1,5 +1,13 @@
 ## [Não lançado]
 
+### Adicionado
+
+- Capa pública Escalou em Órbita: mosaico ligado à rolagem, carrossel com pausa, mascote e cenários no exemplo fictício.
+- Ajustes pessoais de status e observações por dia na vista mensal, salvos localmente sem mudar o ciclo da escala.
+- Menu Mais com seções expansíveis e respeito à preferência por movimento reduzido.
+
+A atualização mantém os endereços e o armazenamento do simulador instalado. Notas e ajustes pontuais não são exportados no backup atual.
+
 ### Corrigido
 
 - O armazenamento JSON sinaliza tipos de escala incompatíveis sem sobrescrever o arquivo original.

@@ -1,0 +1,68 @@
+.simulator-page .calendar-panel{padding:clamp(12px,2vw,24px);border-radius:16px}
+.simulator-page .calendar-toolbar{gap:12px}
+.simulator-page .calendar-toolbar h2{font-size:clamp(1.08rem,2.7vw,1.63rem);margin:4px 0 0;letter-spacing:-.035em}
+.simulator-page .calendar-view-buttons{border-radius:11px;padding:4px}
+.simulator-page .calendar-view-buttons button{font-size:.82rem}
+.simulator-page .calendar-context{font-size:.8rem;min-height:0;margin:10px 0 15px}
+.simulator-page .calendar-grid:is([data-view="3"],[data-view="7"]){gap:clamp(5px,1vw,13px);padding:8px 2px}
+.simulator-page .calendar-grid:is([data-view="3"],[data-view="7"]) .calendar-day{min-height:104px;padding:12px;gap:7px}
+.simulator-page .calendar-grid[data-view="3"] .calendar-day{min-height:132px}
+.simulator-page .calendar-grid:is([data-view="3"],[data-view="7"]) .calendar-day>strong{align-items:baseline;font-size:clamp(1.04rem,2.5vw,1.65rem);font-family:inherit}
+.simulator-page .calendar-grid:is([data-view="3"],[data-view="7"]) .calendar-inline-weekday{font-size:.66rem;text-transform:uppercase}
+.simulator-page .calendar-grid:is([data-view="3"],[data-view="7"]) .calendar-day>small{font-size:.78rem}
+.simulator-page .calendar-grid[data-view="month"]{perspective:none;transform-style:flat;gap:4px}
+.simulator-page .calendar-grid[data-view="month"] .calendar-day{min-height:59px;border-radius:7px;transition:none}
+.simulator-page .calendar-grid[data-view="month"] .calendar-day>strong{font:800 clamp(.69rem,1.6vw,.98rem)/1.15 system-ui,sans-serif}
+.simulator-page .calendar-grid[data-view="month"] .calendar-day>small{font-size:clamp(.56rem,1.2vw,.76rem);line-height:1.1}
+.simulator-page .calendar-grid[data-view="month"] .calendar-day:is([aria-pressed="true"],:active){
+ transform:none;box-shadow:inset 0 0 0 2px var(--primary);z-index:auto
+}
+.simulator-page .calendar-grid[data-view="month"] .calendar-day[aria-pressed="true"]:focus-visible{
+ outline:2px solid var(--primary);outline-offset:2px;z-index:1
+}
+@media(max-width:730px){
+ .simulator-page .calendar-grid[data-view="7"] .calendar-day{min-height:53px;padding:7px 11px}
+ .simulator-page .calendar-grid[data-view="3"] .calendar-day{min-height:89px;padding:7px 4px}
+ .simulator-page .calendar-grid[data-view="3"] .calendar-day>small{font-size:.67rem}
+ .simulator-page .calendar-grid[data-view="month"]{gap:3px}
+ .simulator-page .calendar-grid[data-view="month"] .calendar-day{padding:4px 2px;min-height:51px}
+}
+@media(prefers-reduced-motion:reduce){
+ .simulator-page .calendar-day,.simulator-page .calendar-day.is-query-date,.simulator-page .calendar-day:active{transform:none;transition:none}
+}
+
+/* Only labels scale: the month grid's hit areas never move. */
+.simulator-page .calendar-grid[data-view="month"] .calendar-day{position:relative}
+.calendar-grid[data-view="month"] .calendar-day>strong{transition:scale .19s ease;transform-origin:left center}
+.calendar-grid[data-view="month"] .calendar-day[data-near=main]>strong{scale:1.15}
+.calendar-grid[data-view="month"] .calendar-day[data-near=soft]>strong{scale:1.055}
+.calendar-grid[data-view="month"] .calendar-day[data-near=main]{box-shadow:inset 0 0 0 1px var(--primary)}
+.calendar-day[data-adjusted=true]>strong::after,.calendar-day[data-has-note=true]>strong::after{content:"";flex:none;width:5px;height:5px;border-radius:50%;background:var(--primary);margin-inline-start:auto}
+.orbit-day-summary{background:var(--surface-muted);border:1px solid var(--line);border-inline-start:3px solid var(--primary);border-radius:10px;padding:10px 13px;color:var(--text);overflow-wrap:anywhere}
+.orbit-save-status:empty,.day-dialog-feedback:empty{display:none}
+.orbit-save-status{font-size:.8rem;color:var(--muted)}
+.orbit-day-dialog{margin:auto;width:min(calc(100% - 22px),460px);padding:22px;border:1px solid var(--line);border-radius:23px;background:var(--surface);color:var(--text);box-shadow:0 22px 90px #09071389;max-height:calc(100dvh - 24px);overflow:auto}
+.orbit-day-dialog[open]{animation:day-in .27s cubic-bezier(.19,1,.22,1) both}
+.orbit-day-dialog::backdrop{background:#111022ab}
+.day-dialog-head{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:.68rem;font-weight:750;letter-spacing:.15em}
+.orbit-day-dialog h2{margin:5px 0;letter-spacing:-.04em}
+.day-dialog-info,.orbit-day-dialog form p{color:var(--muted);line-height:1.45;font-size:.86rem;overflow-wrap:anywhere}
+.orbit-day-dialog button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--surface-muted);color:var(--text);padding:6px 10px;font:inherit;font-weight:700;cursor:pointer}
+.orbit-day-dialog button:hover,.orbit-day-dialog button:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
+.orbit-day-dialog button.day-close{width:44px;font-size:1.45rem}
+.day-menu:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:18px}
+.day-menu button{display:grid;justify-items:center;align-content:center;min-height:78px;gap:4px;font-size:.76rem;padding:6px 3px;animation:day-action .38s cubic-bezier(.2,.8,.2,1) both;--from:24px}
+.day-menu button:first-child{--from:30px;--from-x:25px}
+.day-menu button:nth-child(2){animation-delay:.035s;--from:13px}
+.day-menu button:nth-child(3){animation-delay:.07s;--from:30px;--from-x:-25px}
+.day-menu span{font-size:1.25rem;color:var(--primary)}
+.orbit-day-dialog form:not([hidden]){display:grid;gap:10px;margin-top:15px}
+.orbit-day-dialog label{display:grid;gap:5px;font-size:.9rem;font-weight:720}
+.orbit-day-dialog label span{font-weight:400;color:var(--muted)}
+.orbit-day-dialog textarea,.orbit-day-dialog select{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px;background:var(--surface-muted);color:var(--text);font:inherit}
+.day-form-actions{display:flex;justify-content:flex-end;gap:7px}
+.day-form-actions button[type=submit]{background:#513ca5;color:white}
+@keyframes day-in{from{opacity:0;transform:translateY(10px) scale(.98)}}
+@keyframes day-action{from{opacity:0;transform:translate(var(--from-x,0),var(--from,0)) scale(.9)}}
+@media(prefers-reduced-motion:reduce){.orbit-day-dialog[open],.day-menu button{animation:none}.calendar-grid[data-view="month"] .calendar-day>strong{transition:none;scale:none}}
+.orbit-cycle-label:not([hidden]){font-size:.79rem;color:var(--muted);border-inline-start:2px solid var(--primary);padding-inline-start:8px}
