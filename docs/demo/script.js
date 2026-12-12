@@ -1143,6 +1143,8 @@ function renderSelectedPeriods(spec) {
     elements.selectedPeriods.innerHTML = segments.map((segment) => '<span class="period-chip ' + getTurnClass(segment.status) + '"><strong>' + formatMinute(segment.startMinute) + '–' + formatMinute(segment.endMinute) + '</strong><span>' + escapeHtml(segment.status) + '</span></span>').join("");
 }
 
+let updateOrbitalWeek;
+
 function renderCalendar() {
     if (!elements.calendarGrid || !elements.calendarMonth) return;
     const validationError = getSimulatorValidationError();
@@ -1179,8 +1181,11 @@ function renderCalendar() {
         `${formatDate(dates[0])} – ${formatDate(last)}`;
     elements.calendarGrid.dataset.view = view;
     elements.calendarGrid.setAttribute("aria-label", `Calendário: ${elements.calendarMonth.textContent}`);
+    const focusedDate = elements.calendarGrid.contains(document.activeElement) ? document.activeElement.dataset.calendarDate : null;
     elements.calendarGrid.innerHTML = (view === "month"
         ? weekdays.map((day) => '<div class="calendar-weekday" aria-hidden="true">' + day + '</div>') : []).concat(cells).join("");
+    if (focusedDate) elements.calendarGrid.querySelector(`[data-calendar-date="${focusedDate}"]`)?.focus({ preventScroll: true });
+    updateOrbitalWeek?.();
     if (elements.calendarContext) {
         elements.calendarContext.textContent = spec.type === TIPO_CICLO_HORAS
             ? "Ciclo por horas consultado às " + spec.query.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) + "; o status pode mudar dentro do mesmo dia. Os períodos acima mostram os horários exatos."
@@ -3513,6 +3518,15 @@ function configureEvents() {
         renderCalendar();
     });
     if (elements.calendarGrid) {
+        const toggle = $("#calendarFlat");
+        if (toggle && window.EscalouOrbitalWeek) {
+            updateOrbitalWeek = window.EscalouOrbitalWeek.connect(elements.calendarGrid, {
+                toggle,
+                surface: elements.calendarGrid.closest(".calendar-workspace"),
+                isActive: () => elements.calendarGrid.dataset.view === "7" && elements.calendarGrid.childElementCount === 7,
+                step: (direction) => (direction < 0 ? elements.calendarPrevious : elements.calendarNext).click()
+            });
+        }
         elements.calendarGrid.addEventListener("keydown", (event) => {
             if (event.key !== "Enter" && event.key !== " ") return;
             const button = event.target.closest("[data-calendar-date]");

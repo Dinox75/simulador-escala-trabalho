@@ -16,6 +16,7 @@
     <link rel="icon" type="image/png" href="demo/icons/icon-v5-192.png">
     <link rel="stylesheet" href="assets/exemplo-escala.css">
     <script defer src="demo/calendar-core.js"></script>
+    <script defer src="demo/orbital-week.js"></script>
     <script defer src="assets/exemplo-escala.js"></script>
     <title>Simulador de Escala de Trabalho | Consulte turnos e folgas</title>
     <style>
@@ -32,15 +33,19 @@
         .topnav { display: flex; flex-wrap: wrap; gap: 18px; font-size: .9rem; }
         .topnav a { color: #cbdae5; text-decoration: none; }
         .topnav a:hover { color: #fff; text-decoration: underline; }
-        .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, .85fr); align-items: center; gap: clamp(24px, 5vw, 70px); padding: clamp(48px, 7vw, 96px) 0; }
+        .hero { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, .78fr) minmax(0, 1.22fr); align-items: center; gap: clamp(28px, 4vw, 60px); width: 100%; min-height: calc(100svh - 72px); padding: 48px max(24px, calc((100vw - 1120px) / 2)); background: linear-gradient(160deg, #10293b 0%, #101923 68%); perspective: 1200px; }
+        .hero::before { position: absolute; z-index: -1; top: 62%; right: 0; left: 0; height: 1px; background: linear-gradient(90deg, transparent, #b78a4c75 55%, transparent); content: ""; pointer-events: none; }
+        .hero-copy { min-width: 0; animation: hero-enter 540ms ease-out both; }
         .eyebrow { color: #8dcaf3; font-size: .78rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
-        h1 { max-width: 14ch; margin: 14px 0 18px; font-size: clamp(2.25rem, 5.5vw, 4.6rem); line-height: 1.08; letter-spacing: -.04em; }
-        .lead { max-width: 57ch; color: #c3d5e3; font-size: clamp(1rem, 1.4vw, 1.18rem); }
-        .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+        h1 { margin: 10px 0 0; font-size: clamp(3.8rem, 7.3vw, 6.2rem); line-height: 1; letter-spacing: -.055em; }
+        .hero-promise { display: block; max-width: 17ch; margin: 6px 0 14px; font-size: clamp(1.6rem, 2.7vw, 2.5rem); font-weight: 700; line-height: 1.16; letter-spacing: -.025em; }
+        .lead { max-width: 47ch; margin: 0; color: #c3d5e3; font-size: clamp(.95rem, 1.2vw, 1.05rem); }
+        .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 10px; }
         .button { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 10px 18px; border: 1px solid #83bde8; border-radius: 8px; font-weight: 750; text-align: center; text-decoration: none; }
         .button.primary { border-color: #75bdf2; background: #2579b9; color: #fff; }
         .button:hover { background: #245a83; }
         .caption, .fine { color: #adc3d2; font-size: .82rem; }
+        .caption { margin: 0; }
         section.block { padding: 54px 0; border-top: 1px solid #30475b; }
         h2 { margin: 0 0 12px; font-size: clamp(1.5rem, 3vw, 2.3rem); line-height: 1.2; }
         .block > p, .block .intro { max-width: 70ch; color: #c3d5e3; }
@@ -56,10 +61,14 @@
         footer { padding: 30px 0 60px; border-top: 1px solid #30475b; color: #b3c6d4; font-size: .86rem; }
         footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; }
         footer nav { display: flex; flex-wrap: wrap; gap: 16px; }
-        @media (max-width: 760px) { .hero { grid-template-columns: 1fr; padding-top: 46px; } .use-cases, .steps { grid-template-columns: 1fr; } .topnav { gap: 10px; } }
-        @media (max-width: 390px) { .wrap { width: min(100% - 28px, 1120px); } .topbar { align-items: flex-start; flex-direction: column; padding: 14px 0; } .actions .button { width: 100%; } }
-        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
+        @keyframes hero-enter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+        @media (max-width: 760px) { .hero { grid-template-columns: 1fr; min-height: 0; padding: 28px 20px 42px; gap: 20px; } .use-cases, .steps { grid-template-columns: 1fr; } .topnav { gap: 10px; } }
+        @media (max-width: 480px) { .hero { padding: 26px 14px 34px; } .hero h1 { font-size: clamp(3.2rem, 13vw, 4.2rem); } .hero-promise { margin: 3px 0 9px; font-size: 1.42rem; } .lead { font-size: .94rem; line-height: 1.45; } .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 16px 0 9px; } .actions .button { padding: 8px; font-size: .82rem; } .caption { font-size: .75rem; } .topbar { gap: 10px; min-height: 68px; } .topnav { gap: 8px; white-space: nowrap; font-size: .72rem; } .brand { gap: 7px; font-size: .9rem; } .brand img { width: 36px; height: 36px; } }
+        @media (max-width: 350px) { .topnav a:first-child { display: none; } .actions { grid-template-columns: 1fr; } }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } .hero-copy { animation: none; } }
     </style>
+    <link rel="stylesheet" href="demo/orbita-theme.css">
+    <link rel="stylesheet" href="demo/orbital-week.css">
 </head>
 <body>
     <header>
@@ -69,16 +78,16 @@
         </div>
     </header>
     <main>
-        <div class="hero wrap">
-            <div>
+        <div class="hero">
+            <div class="hero-copy">
                 <span class="eyebrow">Calendário pessoal de turnos</span>
-                <h1>Saiba quando trabalha e quando folga.</h1>
-                <p class="lead">Teste um exemplo ou monte sua escala: escolha um ciclo, diga quando ele começou e veja os dias de trabalho e folga no calendário.</p>
+                <h1>Escalou.<span class="hero-promise">Seu calendário de trabalho e folga.</span></h1>
+                <p class="lead">Teste 5×2 ou 12×36 com dados fictícios. Para montar sua escala, informe quando o ciclo começou.</p>
                 <div class="actions"><a class="button primary" id="testExample" href="#calendario-exemplo">Testar com exemplo</a><a class="button" href="demo/simulador.html#configurar">Montar minha escala</a></div>
-                <p class="caption">Sem conta. Se você guardar sua escala, ela fica neste navegador.</p>
+                <p class="caption">O exemplo não salva dados. Sua escala fica neste navegador.</p>
             </div>
             <section class="demo-card" id="calendario-exemplo" tabindex="-1" aria-labelledby="exampleHeading">
-                <div class="demo-kicker">DADOS FICTÍCIOS · 07 A 13 DEZ 2026</div>
+                <div class="demo-kicker">DADOS FICTÍCIOS</div>
                 <h2 id="exampleHeading">Experimente o calendário</h2>
                 <p id="exampleHint">Escolha um ciclo e veja o que acontece em cada dia.</p>
                 <div class="demo-controls" id="exampleControls" hidden>
@@ -87,11 +96,17 @@
                         <button type="button" data-example-mode="hours" aria-pressed="false">12×36</button>
                     </div>
                     <p class="demo-note" id="exampleRule"></p>
+                    <div class="orbital-controls" role="group" aria-label="Navegar pelas semanas de exemplo">
+                        <button id="examplePrevious" type="button" aria-label="Semana anterior">‹</button>
+                        <button id="exampleToday" type="button">Hoje no exemplo</button>
+                        <button id="exampleNext" type="button" aria-label="Próxima semana">›</button>
+                        <span class="orbital-range" id="exampleRange" aria-live="polite"></span>
+                    </div>
                     <div class="demo-days" id="exampleDays" role="group" aria-label="Datas de exemplo"></div>
                     <div class="demo-detail" id="exampleDetail" role="status" aria-atomic="true"></div>
                 </div>
                 <p class="demo-fallback" id="exampleFallback">No 5×2 deste exemplo, o primeiro dia de trabalho é segunda, 7/12. Sábado (12/12) e domingo (13/12) são folgas.</p>
-                <a class="demo-link" href="demo/simulador.html#configurar">Usar minhas próprias datas →</a>
+                <div class="demo-footer"><a class="demo-link" href="demo/simulador.html#configurar">Usar minhas próprias datas →</a><button class="demo-motion-toggle" id="exampleMotionToggle" type="button" aria-pressed="false">Vista 2D</button></div>
             </section>
         </div>
         <section class="block wrap" id="exemplos">

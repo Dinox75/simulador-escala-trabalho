@@ -1,0 +1,114 @@
+/* Escalou em Órbita: shared palette and surfaces. Layout and calculations stay in their existing files. */
+:root {
+    --bg: #0b0d17;
+    --bg-soft: #111426;
+    --surface: #191c30;
+    --surface-raised: #25243f;
+    --surface-muted: #14172a;
+    --text: #f7f5ff;
+    --muted: #bdc0d5;
+    --line: #494563;
+    --primary: #c9b9ff;
+    --primary-strong: #ab93ec;
+    --primary-soft: #30264b;
+    --accent: #ffd990;
+    --work-bg: #263455;
+    --work-ink: #d2e0ff;
+    --off-bg: #42351e;
+    --off-ink: #ffdfa2;
+    --morning-bg: #283b59;
+    --morning-ink: #d0e6ff;
+    --afternoon-bg: #513a2f;
+    --afternoon-ink: #ffe0bd;
+    --night-bg: #393254;
+    --night-ink: #e2d5ff;
+    --shadow: 0 18px 38px #05061355;
+}
+[data-theme="light"] {
+    --bg: #f5f2fb;
+    --bg-soft: #ece7f5;
+    --surface: #fff;
+    --surface-raised: #faf7ff;
+    --surface-muted: #f0ecf8;
+    --text: #241d35;
+    --muted: #554e66;
+    --line: #cbc2dc;
+    --primary: #6445a3;
+    --primary-strong: #523389;
+    --primary-soft: #ebe2fa;
+    --accent: #8e5900;
+    --work-bg: #e7ecfa;
+    --work-ink: #263e72;
+    --off-bg: #fff0d5;
+    --off-ink: #74500e;
+    --morning-bg: #e4effa;
+    --morning-ink: #24547b;
+    --afternoon-bg: #fff0e5;
+    --afternoon-ink: #854b24;
+    --night-bg: #ebe7fa;
+    --night-ink: #4b3c79;
+    --shadow: 0 12px 28px #38294d19;
+}
+body {
+    background: radial-gradient(ellipse at 48% 0%, #31224b 0, transparent 55%), var(--bg);
+}
+[data-theme="light"] body {
+    background: radial-gradient(ellipse at 48% 0%, #ded2f2 0, transparent 55%), var(--bg);
+}
+.site-header, .topbar { border-color: var(--line); }
+.site-header { background: color-mix(in srgb, var(--bg) 94%, transparent); }
+.brand-mark { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+.nav-links a:hover, .nav-links a[aria-current="page"], .app-navigation a[aria-current="page"] { color: var(--primary); }
+.button.primary, .calendar-view-buttons button[aria-pressed="true"] { background: var(--primary); color: #211735; border-color: var(--primary); }
+[data-theme="light"] .button.primary, [data-theme="light"] .calendar-view-buttons button[aria-pressed="true"] { color: #fff; }
+.button:focus-visible, .icon-button:focus-visible, .calendar-day:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.planner-sidebar, .scales-active-panel, .scales-collection, .scales-create, .glass-card, .landing-preview, .comparison-card, .report-card {
+    border-color: var(--line);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+}
+.scale-type-button.active, .model-button[aria-pressed="true"], .saved-item.is-active { border-color: var(--primary); background: var(--primary-soft); }
+.calendar-workspace { min-width: 0; }
+.calendar-grid { perspective: 800px; transform-style: preserve-3d; }
+.calendar-day { border-radius: 9px; transition: transform 220ms ease, box-shadow 220ms ease, border-color 130ms ease, background 130ms ease; }
+.calendar-day.trabalhando, .calendar-day.manha { border-color: #7c94bf; }
+.calendar-day.folga, .calendar-day.folga-status { border-color: #ae8850; }
+.calendar-day.tarde { border-color: #b17b59; }
+.calendar-day.noite { border-color: #9b84c7; }
+.calendar-day.is-query-date {
+    position: relative;
+    z-index: 2;
+    border-color: var(--primary);
+    box-shadow: 0 5px 0 #524073, 0 13px 22px #07061366, inset 0 0 0 1px var(--primary);
+    transform: translateY(-6px) rotateX(5deg) translateZ(16px);
+}
+.calendar-day:active { transform: translateY(-3px) translateZ(8px); }
+.report-calendar-day, .report-calendar-blank { border-radius: 8px; }
+pre { max-width: 100%; overflow-x: auto; }
+[data-theme="light"] .calendar-day.is-query-date { box-shadow: 0 5px 0 #9e88c5, 0 12px 19px #48386933, inset 0 0 0 1px var(--primary); }
+
+/* The public entry uses the same palette without changing its two real paths. */
+.topnav a { color: var(--muted); }
+.hero { overflow: clip; background: radial-gradient(ellipse at 65% 30%, #382554 0, transparent 57%), linear-gradient(155deg, #1c1b34, var(--bg) 78%); }
+.hero::before { top: auto; bottom: 4%; height: 42%; background: linear-gradient(#8e7acf24 1px, transparent 1px), linear-gradient(90deg, #8e7acf24 1px, transparent 1px); background-size: 52px 52px; transform: perspective(450px) rotateX(63deg); mask-image: linear-gradient(transparent, #000 40%, transparent); }
+.hero .eyebrow { color: var(--primary); }
+.hero .lead, .caption, .fine, .block > p, .block .intro, .use-cases p, .steps li, footer { color: var(--muted); }
+.hero .button { border-color: var(--primary); }
+.hero .button.primary { background: var(--primary); color: #211735; }
+.hero .button:hover { background: var(--surface-raised); }
+.hero .button.primary:hover { background: #e0d4ff; }
+.use-cases { background: var(--line); border-color: var(--line); }
+.use-cases article, .install { background: var(--surface); }
+.steps li::before { border-color: var(--primary); color: var(--primary); }
+.install { border-color: var(--primary); }
+
+@media (max-width: 600px) {
+    .calendar-day.is-query-date { transform: translateY(-3px) translateZ(8px); box-shadow: 0 3px 0 #524073, 0 8px 12px #07061355, inset 0 0 0 1px var(--primary); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .calendar-day, .calendar-day.is-query-date, .calendar-day:active { transition: none; transform: none; }
+}
+@media print {
+    body, [data-theme="light"] body { background: #fff; }
+    .calendar-day.is-query-date { transform: none; box-shadow: none; }
+}
