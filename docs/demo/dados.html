@@ -50,7 +50,8 @@
         <section class="device-data-panel" aria-labelledby="backupTitle">
             <h2 id="backupTitle">Exportar backup</h2>
             <p>Baixe o formato v2 para restaurar escalas e referências confirmadas. A opção v1 serve somente para o protótipo de widget e não inclui referências.</p>
-            <button class="button primary" id="exportBackup" type="button">Baixar backup v2 com referências</button>
+            <p id="backupScope"><strong>Este backup não inclui anotações nem ajustes feitos em dias individuais.</strong> Eles ficam só neste navegador. Guarde à parte os que você quer levar para outro aparelho.</p>
+            <button class="button primary" id="exportBackup" type="button" aria-describedby="backupScope">Baixar backup v2 com referências</button>
             <button class="button quiet" id="exportWidgetBackup" type="button">Baixar JSON v1 para widget</button>
         </section>
 
