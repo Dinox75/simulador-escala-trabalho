@@ -1,6 +1,6 @@
 /* Bump this name whenever a cached page or asset changes. Keep each shell complete. */
 const CACHE_PREFIX = "simulador-demo-shell-";
-const CACHE_NAME = `${CACHE_PREFIX}pwa-13`;
+const CACHE_NAME = `${CACHE_PREFIX}pwa-14`;
 const SHELL = [
     "./", "index.html", "simulador.html", "comparador.html", "relatorio.html",
     "dados.html", "mais.html", "modelos.html", "documentacao.html", "sobre.html",
@@ -14,7 +14,8 @@ const SHELL = [
     "icons/icon-v5-192.png", "icons/icon-v5-512.png",
     "icons/icon-maskable-v5-192.png", "icons/icon-maskable-v5-512.png",
     "vendor/lucide-0.468.0.min.js", "vendor/gsap.min.js",
-    "calendar-orbita.css", "day-actions.mjs", "day-store.mjs", "more-motion.css", "more-motion.mjs"
+    "calendar-orbita.css", "ajuda.html", "ajuda.css", "ajuda.mjs", "ajuda-core.mjs",
+    "ajuda-media/modelos.webp", "ajuda-media/consulta.webp", "interruption-drafts.js", "day-actions.mjs", "day-store.mjs", "more-motion.css", "more-motion.mjs"
 ];
 const shellUrls = new Set(SHELL.map((file) => new URL(file, self.registration.scope).href));
 

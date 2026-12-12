@@ -15,6 +15,7 @@
     <script defer src="active-selection.js"></script>
     <script defer src="reference-core.js"></script>
     <script defer src="orbital-week.js"></script>
+    <script defer src="interruption-drafts.js"></script>
     <script defer src="script.js"></script>
     <script type="module" src="day-actions.mjs"></script>
     <link rel="manifest" href="manifest.webmanifest">
@@ -49,6 +50,12 @@
         <div class="planner-workspace" id="simulador">
             <aside class="planner-sidebar" aria-label="Configuração da escala">
                 <div class="guide-progress" id="guideProgress" aria-live="polite">Comece por aqui</div>
+                <section class="control-section guide-panel" id="guideDraft" hidden aria-label="Rascunho da escala">
+                    <p>Há uma configuração não confirmada neste navegador. Você pode retomá-la ou descartá-la. Rascunhos expiram em 7 dias.</p>
+                    <button class="button quiet full" id="resumeGuideDraft" type="button">Retomar rascunho da escala</button>
+                    <button class="text-button" id="discardGuideDraft" type="button">Descartar rascunho da escala</button>
+                    <p id="guideDraftFeedback" class="form-feedback" role="status"></p>
+                </section>
                 <section class="control-section guide-panel" id="guideEntry">
                     <h2>Veja quando você trabalha e folga</h2>
                     <p id="activeScaleSummary" class="active-scale-summary"></p>
@@ -129,6 +136,7 @@
                     <p id="resultDescription">Selecione um modelo e atualize o calendário. Depois, clique em outra data para consultar o ciclo.</p>
                     <div class="selected-periods" id="selectedPeriods" aria-label="Períodos dentro do dia"></div>
                     <p class="next-change" id="resultNextChange"></p>
+                    <a class="text-link" id="prepareDayDiagnostic" href="ajuda.html#help-contact">Preparar diagnóstico deste dia</a>
                 </div>
                 <section class="calendar-panel" aria-labelledby="calendarHeading">
                     <div class="calendar-toolbar">
@@ -204,7 +212,12 @@
         <div class="day-dialog-head"><span>MINHA ESCALA</span><button type="button" class="day-close" aria-label="Fechar ações do dia">×</button></div>
         <h2 id="orbit-day-title">Dia selecionado</h2>
         <p class="day-dialog-info"></p>
-        <div class="day-menu">
+        <section class="day-menu" id="dayDraft" hidden aria-label="Rascunho do dia">
+            <p>Há um ajuste não salvo para este dia. Ele não altera sua escala até você tocar em Salvar dia.</p>
+            <button type="button" id="resumeDayDraft">Retomar rascunho do dia</button>
+            <button type="button" id="discardDayDraft">Descartar rascunho do dia</button>
+        </section>
+        <div class="day-menu" id="dayActionMenu">
             <button type="button" data-day-action="view"><span aria-hidden="true">◉</span> Só consultar</button>
             <button type="button" data-day-action="edit"><span aria-hidden="true">↻</span> Alterar o dia</button>
             <button type="button" data-day-action="note"><span aria-hidden="true">✎</span> Observação</button>
