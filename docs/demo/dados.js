@@ -14,6 +14,8 @@
     let current = [];
     let currentReferences = [];
     let pending = null;
+    let reviewedState = null;
+    let readGeneration = 0;
 
     function message(text, error = false) {
         feedback.textContent = text;
@@ -21,7 +23,9 @@
     }
 
     function clearPreview() {
+        readGeneration += 1;
         pending = null;
+        reviewedState = null;
         confirmButton.disabled = true;
         preview.hidden = true;
         preview.replaceChildren();
@@ -79,7 +83,7 @@
         return { remove: false, start: start && start !== active.start ? start : null };
     }
 
-    function showPreview(envelope) {
+    function showPreview(envelope, active) {
         const scales = envelope.scales;
         const nextReferences = references.mergeImport(currentReferences, envelope.references, scales, envelope.version);
         const existingNames = new Set(current.map((scale) => scale.nome.toLocaleLowerCase("pt-BR")));
@@ -92,7 +96,6 @@
         description.textContent = `Neste navegador: ${current.length} escala(s). No arquivo: ${scales.length} escala(s). ${removed.length} nome(s) sairão e ${added.length} nome(s) entrarão. Escalas de mesmo nome receberão a configuração do arquivo.`;
         const names = document.createElement("p");
         names.textContent = `O arquivo contém: ${scales.slice(0, 8).map((scale) => scale.nome).join(", ")}${scales.length > 8 ? "…" : ""}${scales.length ? "." : " nenhuma escala."}`;
-        const active = activeSelection.read(localStorage);
         const effect = activeImportEffect(active, scales, nextReferences, envelope.version);
         const activeEffect = document.createElement("p");
         activeEffect.textContent = effect.remove
@@ -110,19 +113,41 @@
         confirmButton.disabled = false;
     }
 
+    function currentState(active) {
+        return JSON.stringify([current, currentReferences, active]);
+    }
+
+    function requireNewPreview() {
+        clearPreview();
+        fileInput.value = "";
+        message("Os dados mudaram. Selecione o backup novamente antes de importar.", true);
+    }
+
     async function prepareImport() {
         clearPreview();
         const file = fileInput.files?.[0];
         if (!file) return;
         if (!refreshCurrent()) return;
+        const generation = readGeneration;
+        message("Lendo o backup neste dispositivo…");
         try {
+            if (!/\.json$/iu.test(file.name)) throw new Error("Selecione um backup .json do Escalou.");
+            if (file.size === 0) throw new Error("O arquivo está vazio.");
             if (file.size > backup.MAX_FILE_BYTES) throw new Error("O arquivo excede 512 KB.");
-            const text = new TextDecoder("utf-8", { fatal: true }).decode(await file.arrayBuffer());
-            pending = backup.parseEnvelope(text);
-            showPreview(pending);
+            const bytes = await file.arrayBuffer();
+            if (generation !== readGeneration) return;
+            const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+            const envelope = backup.parseEnvelope(text);
+            if (!refreshCurrent()) return;
+            const active = activeSelection.read(localStorage);
+            showPreview(envelope, active);
+            reviewedState = currentState(active);
+            pending = envelope;
             message("Confira a prévia. As escalas atuais continuam intactas até sua confirmação.");
         } catch (error) {
+            if (generation !== readGeneration) return;
             clearPreview();
+            fileInput.value = "";
             message(`Backup não importado: ${error.message}`, true);
         }
     }
@@ -130,14 +155,23 @@
     function confirmImport() {
         if (!pending) return;
         if (!refreshCurrent()) return;
+        const active = activeSelection.read(localStorage);
+        if (currentState(active) !== reviewedState) {
+            requireNewPreview();
+            return;
+        }
         let nextReferences;
         try { nextReferences = references.mergeImport(currentReferences, pending.references, pending.scales, pending.version); }
         catch (error) { message(error.message, true); return; }
-        const active = activeSelection.read(localStorage);
         const effect = activeImportEffect(active, pending.scales, nextReferences, pending.version);
         const effectText = effect.remove ? " A consulta guardada vinculada será removida." :
             effect.start ? ` A consulta guardada passará a usar ${effect.start}.` : " A consulta guardada permanecerá.";
         if (!window.confirm(`Substituir as ${current.length} escala(s) deste navegador pelas ${pending.scales.length} escala(s) do backup v${pending.version}? ${currentReferences.length} referência(s) atuais, ${nextReferences.length} após importar.${effectText} Esta ação não altera a API local.`)) return;
+        if (!pending || !refreshCurrent()) return;
+        if (currentState(activeSelection.read(localStorage)) !== reviewedState) {
+            requireNewPreview();
+            return;
+        }
         let previousScales;
         let previousActive;
         let previousReferences;
@@ -185,10 +219,10 @@
     fileInput.addEventListener("change", prepareImport);
     confirmButton.addEventListener("click", confirmImport);
     window.addEventListener("storage", (event) => {
-        if (event.key === backup.STORAGE_KEY || event.key === activeSelection.KEY || event.key === references.KEY) {
-            clearPreview();
+        if (event.key === null || event.key === backup.STORAGE_KEY ||
+            event.key === activeSelection.KEY || event.key === references.KEY) {
+            requireNewPreview();
             refreshCurrent();
-            message("Os dados mudaram em outra página. Selecione o backup novamente antes de importar.");
         }
     });
     refreshCurrent();
