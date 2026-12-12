@@ -447,10 +447,11 @@ function renderAlternativeWeek() {
     $("#alternativeAnchorHelp").textContent = `Para estas folgas, informe uma ${WEEKDAYS[(offStart + 2) % 7]} em que começaram cinco dias de trabalho. Confirme a data real.`;
 }
 
-function selectGuideFlow(flow) {
+function selectGuideFlow(flow, {resume = false} = {}) {
     const id = flow === "hours" ? "12x36" : "5x2";
     const model = PREDEFINED_MODELS.find((item) => item.id === id);
     if (!model || !["admin", "hours", "alternative"].includes(flow)) return;
+    if (!resume && window.EscalouDrafts?.read(GUIDE_DRAFT_KEY)) showGuideDraft();
     state.guide.flow = flow;
     state.guide.firstStart = true;
     state.guide.restoredActive = false;
@@ -462,6 +463,41 @@ function selectGuideFlow(flow) {
     renderModelButtons();
     setGuideStep(2);
     $(flow === "hours" ? "#startDateTime" : "#startDate")?.focus();
+}
+
+const GUIDE_DRAFT_KEY = "guide";
+const guideDraftStart = flow => $(flow === "hours" ? "#startDateTime" : "#startDate");
+
+function saveGuideDraft() {
+    if (!$("#guideDraft").hidden || !["admin", "hours", "alternative"].includes(state.guide.flow)) return;
+    const flow = state.guide.flow;
+    const start = guideDraftStart(flow)?.value || "";
+    if (!start) {
+        if (window.EscalouDrafts?.read(GUIDE_DRAFT_KEY)?.flow === flow) window.EscalouDrafts.clear(GUIDE_DRAFT_KEY);
+        return;
+    }
+    window.EscalouDrafts?.write(GUIDE_DRAFT_KEY, {flow, start, offStart: state.guide.offStart});
+}
+
+function showGuideDraft() {
+    if (window.EscalouDrafts?.read(GUIDE_DRAFT_KEY)) $("#guideDraft").hidden = false;
+}
+
+function resumeGuideDraft() {
+    const draft = window.EscalouDrafts?.read(GUIDE_DRAFT_KEY);
+    $("#guideDraft").hidden = true;
+    if (!draft || !["admin", "hours", "alternative"].includes(draft.flow) ||
+            !scaleReferences.validStart(draft.flow === "hours" ? TIPO_CICLO_HORAS : TIPO_CICLO_DIAS, draft.start)) {
+        window.EscalouDrafts?.clear(GUIDE_DRAFT_KEY);
+        $("#guideConfigure").focus();
+        return;
+    }
+    selectGuideFlow(draft.flow, {resume: true});
+    if (draft.flow === "alternative" && Number.isInteger(draft.offStart) && draft.offStart >= 0 && draft.offStart <= 6) {
+        $("#alternativeOffStart").value = String(draft.offStart);
+        renderAlternativeWeek();
+    }
+    guideDraftStart(draft.flow).value = draft.start;
 }
 
 function readConfirmedSelection() {
@@ -631,6 +667,11 @@ function saveConfirmedSelection() {
             throw error;
         }
         state.guide.active = record;
+        const draft = window.EscalouDrafts?.read(GUIDE_DRAFT_KEY);
+        if (draft?.flow === record.flow && draft.start === record.start &&
+                (record.flow !== "alternative" || draft.offStart === record.offStart) && $("#guideDraft").hidden) {
+            window.EscalouDrafts.clear(GUIDE_DRAFT_KEY);
+        }
         showActiveSummary();
         $("#guideSaveFeedback").textContent = "Consulta e referência guardadas neste dispositivo. Ao voltar, você verá a situação atual; consultas históricas não são retomadas. O backup v2 guarda referências confirmadas.";
     } catch (error) {
@@ -3635,9 +3676,18 @@ function configureEvents() {
     $("#guideBack")?.addEventListener("click", () => { invalidateSimulatorResult(); setGuideStep(1); });
     $("#guideCorrect")?.addEventListener("click", () => { invalidateSimulatorResult(); setGuideStep(2); });
     $("#guideSave")?.addEventListener("click", saveConfirmedSelection);
+    $("#resumeGuideDraft")?.addEventListener("click", resumeGuideDraft);
+    $("#discardGuideDraft")?.addEventListener("click", () => {
+        if (window.EscalouDrafts.clear(GUIDE_DRAFT_KEY)) {
+            $("#guideDraft").hidden = true;
+            const panel = [...document.querySelectorAll(".guide-panel")].find(node => !node.hidden);
+            panel?.querySelector("button:not([hidden]), input:not([hidden])")?.focus();
+        } else $("#guideDraftFeedback").textContent = "Não foi possível descartar neste navegador.";
+    });
     $("#alternativeOffStart")?.addEventListener("change", () => {
         renderAlternativeWeek();
         invalidateSimulatorResult();
+        saveGuideDraft();
     });
 
     if (elements.simulatorForm) {
@@ -3648,6 +3698,7 @@ function configureEvents() {
                 state.guide.queryMode = "manual";
             }
             if (event.target.matches("input")) invalidateSimulatorResult();
+            if (event.target === guideDraftStart(state.guide.flow)) saveGuideDraft();
         });
         elements.simulatorForm.addEventListener("change", (event) => {
             if (event.target.id === "queryDate" || event.target.id === "queryDateTime") {
@@ -3718,6 +3769,8 @@ function initSimulatorPage() {
     renderModelButtons();
     renderSavedDynamicFields();
     renderSavedScales();
+    window.EscalouDrafts?.prune();
+    showGuideDraft();
     state.guide.active = readConfirmedSelection();
     migrateConfirmedStart(state.guide.active);
     showActiveSummary();

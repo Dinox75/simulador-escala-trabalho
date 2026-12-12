@@ -55,6 +55,9 @@
 .day-menu button:first-child{--from:30px;--from-x:25px}
 .day-menu button:nth-child(2){animation-delay:.035s;--from:13px}
 .day-menu button:nth-child(3){animation-delay:.07s;--from:30px;--from-x:-25px}
+#dayDraft:not([hidden]){grid-template-columns:1fr 1fr}
+#dayDraft p{grid-column:1/-1;margin:0}
+#dayDraft button{min-height:48px;padding:8px}
 .day-menu span{font-size:1.25rem;color:var(--primary)}
 .orbit-day-dialog form:not([hidden]){display:grid;gap:10px;margin-top:15px}
 .orbit-day-dialog label{display:grid;gap:5px;font-size:.9rem;font-weight:720}
