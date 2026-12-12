@@ -1,9 +1,18 @@
 import {dayStore,labels} from './day-store.mjs';
+import {DRAFT_KEY,cleanDiagnostic} from './ajuda-core.mjs';
 const grid=document.querySelector('#calendarGrid'), dialog=document.querySelector('#orbit-day-dialog');
 const title=dialog.querySelector('h2'), info=dialog.querySelector('.day-dialog-info');
 const menu=dialog.querySelector('.day-menu'), form=dialog.querySelector('form');
 const status=form.elements.dayStatus, note=form.elements.dayNote, feedback=dialog.querySelector('.day-dialog-feedback');
-let selected,scope,legacyScope,active,month=false;
+let selected,scope,legacyScope,active,month=false,diagnostic={};
+document.querySelector('#prepareDayDiagnostic').addEventListener('click',()=>{
+ const item=storage.get(scope,active,legacyScope);
+ try{
+  sessionStorage.setItem(DRAFT_KEY,JSON.stringify(cleanDiagnostic({
+   ...diagnostic,ajuste:item.status?'Sim':'Não',resultadoAjustado:labels[item.status]
+  })));
+ }catch{}
+});
 for(const [value,label] of Object.entries(labels))status.add(new Option(label,value));
 const storage=dayStore({
  getItem:key=>localStorage.getItem(key),
@@ -29,7 +38,7 @@ grid.addEventListener('pointermove',event=>{
 grid.addEventListener('pointerleave',()=>{near=null;resetMotion()});
 grid.addEventListener('focusin',()=>{near=null;resetMotion()});
 window.addEventListener('escalou:calendar-ready',({detail})=>{
- ({scope,legacyScope,month,selectedDate:active}=detail);
+ ({scope,legacyScope,month,selectedDate:active,diagnostic}=detail);
  storage.adopt(scope,legacyScope);
  near=null;
  for(const cell of grid.querySelectorAll('[data-calendar-date]')){

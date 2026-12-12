@@ -1190,7 +1190,16 @@ function renderCalendar() {
     const wallStart = $(type === TIPO_CICLO_HORAS ? "#startDateTime" : "#startDate").value;
     const scope = JSON.stringify([identity.flow, identity.name, type, wallStart, work, off, turns]);
     const legacyScope = JSON.stringify([identity.flow, identity.name, type, +start, work, off, turns]);
-    window.dispatchEvent(new CustomEvent("escalou:calendar-ready", {detail: {scope, legacyScope, month: view === "month", selectedDate}}));
+    const diagnostic = {
+        edição: "Escalou pessoal · pwa-14",
+        modelo: getTypeName(type),
+        referência: wallStart,
+        consulta: selectedDate + (type === TIPO_CICLO_HORAS ? " " + formatTime(spec.query) : ""),
+        fuso: Intl.DateTimeFormat().resolvedOptions().timeZone || "Não identificado",
+        regra: turns?.join(" → ") || `${work} trabalho / ${off} folga`,
+        resultadoBase: statusForDate(spec, spec.query)
+    };
+    window.dispatchEvent(new CustomEvent("escalou:calendar-ready", {detail: {scope, legacyScope, month: view === "month", selectedDate, diagnostic}}));
     updateOrbitalWeek?.();
     if (elements.calendarContext) {
         elements.calendarContext.textContent = spec.type === TIPO_CICLO_HORAS
