@@ -69,3 +69,15 @@
 @keyframes day-action{from{opacity:0;transform:translate(var(--from-x,0),var(--from,0)) scale(.9)}}
 @media(prefers-reduced-motion:reduce){.orbit-day-dialog[open],.day-menu button{animation:none}.calendar-grid[data-view="month"] .calendar-day>strong{transition:none;scale:none}}
 .orbit-cycle-label:not([hidden]){font-size:.79rem;color:var(--muted);border-inline-start:2px solid var(--primary);padding-inline-start:8px}
+
+/* Use short labels only where the seven-column month needs them. */
+.calendar-label-compact, .shift-legend .legend-compact { display: none; }
+@media (max-width: 420px) {
+    .simulator-page .calendar-grid[data-view="month"] .calendar-day { padding-inline: 2px; }
+    .simulator-page .calendar-grid[data-view="month"] .calendar-day > strong { font-size: .75rem; }
+    .simulator-page .calendar-grid[data-view="month"] .calendar-day > small { font-size: .625rem; }
+    .calendar-grid[data-view="month"] .calendar-label-wide { display: none; }
+    .calendar-grid[data-view="month"] .calendar-label-compact { display: inline; }
+    .calendar-grid[data-view="month"] + .shift-legend .legend-compact { display: inline-flex; }
+    .calendar-grid[data-view="month"] + .shift-legend .legend-work { display: none; }
+}
