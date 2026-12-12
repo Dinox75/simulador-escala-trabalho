@@ -1185,6 +1185,10 @@ function renderCalendar() {
     elements.calendarGrid.innerHTML = (view === "month"
         ? weekdays.map((day) => '<div class="calendar-weekday" aria-hidden="true">' + day + '</div>') : []).concat(cells).join("");
     if (focusedDate) elements.calendarGrid.querySelector(`[data-calendar-date="${focusedDate}"]`)?.focus({ preventScroll: true });
+    const {type, start, work, off, turns} = spec;
+    const identity = getConfirmedSimulatorIdentity();
+    const scope = JSON.stringify([identity.flow, identity.name, type, +start, work, off, turns]);
+    window.dispatchEvent(new CustomEvent("escalou:calendar-ready", {detail: {scope, month: view === "month", selectedDate}}));
     updateOrbitalWeek?.();
     if (elements.calendarContext) {
         elements.calendarContext.textContent = spec.type === TIPO_CICLO_HORAS
@@ -3518,6 +3522,7 @@ function configureEvents() {
         renderCalendar();
     });
     if (elements.calendarGrid) {
+        window.addEventListener("escalou:day-edited", renderCalendar);
         const toggle = $("#calendarFlat");
         if (toggle && window.EscalouOrbitalWeek) {
             updateOrbitalWeek = window.EscalouOrbitalWeek.connect(elements.calendarGrid, {
@@ -3548,6 +3553,12 @@ function configureEvents() {
             }
             if (state.calendarRange === "month") state.calendarView = new Date(Number(selected.slice(0, 4)), Number(selected.slice(5, 7)) - 1, 1);
             elements.simulatorForm.requestSubmit();
+            if (state.calendarRange === "month") {
+                const date = parseDateInput(selected);
+                window.dispatchEvent(new CustomEvent("escalou:day-actions", {detail: {
+                    date: selected, label: formatDate(date), status: statusForDate(getSimulatorSpec(), date)
+                }}));
+            }
         });
     }
     if (elements.scaleTypeButtons) {

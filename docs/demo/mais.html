@@ -9,11 +9,14 @@
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="experience.css">
     <link rel="stylesheet" href="orbita-theme.css">
+    <link rel="stylesheet" href="more-motion.css">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" type="image/png" href="icons/icon-v5-192.png">
     <link rel="apple-touch-icon" href="icons/icon-v5-192.png">
     <meta name="theme-color" content="#12171f">
     <script defer src="script.js"></script>
+    <script defer src="vendor/gsap.min.js"></script>
+    <script type="module" src="more-motion.mjs"></script>
     <script defer src="pwa.js"></script>
 </head>
 <body class="more-page">
@@ -33,28 +36,34 @@
         <p class="mono-kicker">FERRAMENTAS E DADOS</p>
         <h1>Mais opções</h1>
         <p>Explore outras formas de conferir seus turnos. As escalas pessoais ficam neste dispositivo e não são sincronizadas.</p>
-        <section aria-labelledby="more-tools">
-            <h2 id="more-tools">Analisar escalas</h2>
-            <ul class="more-links">
+        <section class="more-group" aria-labelledby="more-tools">
+            <h2 id="more-tools"><button type="button" aria-expanded="true" aria-controls="more-tools-panel" disabled>
+                <span class="more-number" aria-hidden="true">01</span><span>Analisar escalas<small>Comparação e relatório</small></span><span class="more-icon" aria-hidden="true">+</span>
+            </button></h2>
+            <div class="more-panel" id="more-tools-panel"><div><ul class="more-links">
                 <li><a href="comparador.html"><strong>Comparar duas escalas</strong><span>Veja as situações no mesmo mês e horário.</span></a></li>
                 <li><a href="relatorio.html"><strong>Relatório mensal</strong><span>Confira o mês e exporte a prévia.</span></a></li>
-            </ul>
+            </ul></div></div>
         </section>
-        <section aria-labelledby="more-device">
-            <h2 id="more-device">Neste dispositivo</h2>
-            <ul class="more-links">
+        <section class="more-group" aria-labelledby="more-device">
+            <h2 id="more-device"><button type="button" aria-expanded="true" aria-controls="more-device-panel" disabled>
+                <span class="more-number" aria-hidden="true">02</span><span>Neste dispositivo<small>Backup e preferências</small></span><span class="more-icon" aria-hidden="true">+</span>
+            </button></h2>
+            <div class="more-panel" id="more-device-panel"><div><ul class="more-links">
                 <li><a href="dados.html"><strong>Backup e importação</strong><span>Guarde uma cópia das escalas e referências confirmadas.</span></a></li>
                 <li><a href="simulador.html#consultar"><strong>Preferência do calendário</strong><span>Escolha 3 dias, 7 dias ou mês na tela Início.</span></a></li>
-            </ul>
+            </ul></div></div>
         </section>
-        <section aria-labelledby="more-information">
-            <h2 id="more-information">Entender o projeto</h2>
-            <ul class="more-links">
+        <section class="more-group" aria-labelledby="more-information">
+            <h2 id="more-information"><button type="button" aria-expanded="true" aria-controls="more-information-panel" disabled>
+                <span class="more-number" aria-hidden="true">03</span><span>Entender o projeto<small>Documentação e privacidade</small></span><span class="more-icon" aria-hidden="true">+</span>
+            </button></h2>
+            <div class="more-panel" id="more-information-panel"><div><ul class="more-links">
                 <li><a href="documentacao.html"><strong>Documentação</strong><span>Regras dos ciclos e funcionamento local.</span></a></li>
                 <li><a href="privacidade.html"><strong>Privacidade</strong><span>Saiba o que fica no navegador.</span></a></li>
                 <li><a href="termos.html"><strong>Termos de uso</strong><span>Limites desta versão de teste.</span></a></li>
-                <li><a href="../"><strong>Site público</strong><span>Apresentação do aplicativo.</span></a></li>
-            </ul>
+                <li><a href="../"><strong>Capa em Órbita</strong><span>Apresentação e demonstração do aplicativo.</span></a></li>
+            </ul></div></div>
         </section>
     </main>
 </body>

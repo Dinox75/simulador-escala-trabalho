@@ -10,11 +10,13 @@
     <link rel="stylesheet" href="experience.css">
     <link rel="stylesheet" href="orbita-theme.css">
     <link rel="stylesheet" href="orbital-week.css">
+    <link rel="stylesheet" href="calendar-orbita.css">
     <script defer src="calendar-core.js"></script>
     <script defer src="active-selection.js"></script>
     <script defer src="reference-core.js"></script>
     <script defer src="orbital-week.js"></script>
     <script defer src="script.js"></script>
+    <script type="module" src="day-actions.mjs"></script>
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" type="image/png" href="icons/icon-v5-192.png">
     <link rel="apple-touch-icon" href="icons/icon-v5-192.png">
@@ -29,7 +31,7 @@
             <span><strong>Simulador de Escala</strong><small>Mesa de planejamento</small></span>
         </a>
         <nav class="nav-links" id="navLinks" aria-label="Navegação principal">
-            <a href="../">Site</a>
+            <a href="../">Voltar à capa</a>
             <a href="simulador.html#consultar">Minha escala</a>
             <a href="simulador.html#minhas-escalas">Minhas escalas</a>
             <a href="mais.html">Mais</a>
@@ -123,6 +125,7 @@
             <section class="calendar-workspace" aria-label="Resultado e calendário mensal">
                 <div class="selected-day-panel" id="resultCard" aria-live="polite">
                     <div class="selected-day-mark"><span class="mono-kicker">SITUAÇÃO CONSULTADA</span><h2 id="resultTitle">Escolha uma escala</h2><small id="resultMoment"></small><small id="resultOrigin"></small></div>
+                    <p class="orbit-cycle-label" id="orbit-cycle-label" hidden>O resultado acima é do ciclo original. Veja o ajuste pessoal no calendário.</p>
                     <p id="resultDescription">Selecione um modelo e atualize o calendário. Depois, clique em outra data para consultar o ciclo.</p>
                     <div class="selected-periods" id="selectedPeriods" aria-label="Períodos dentro do dia"></div>
                     <p class="next-change" id="resultNextChange"></p>
@@ -145,6 +148,8 @@
                     </div>
                     <p class="calendar-context" id="calendarContext">Os dias são calculados a partir do início informado.</p>
                     <p id="calendarEmpty" class="calendar-empty-guide">Nenhuma escala em uso. <a href="#configurar">Configurar uma escala</a> para ver o calendário, sem data presumida.</p>
+                    <p id="orbit-day-summary" class="orbit-day-summary" hidden></p>
+                    <p id="orbit-save-status" class="orbit-save-status" role="status"></p>
                     <div class="calendar-grid" id="calendarGrid" role="group" aria-label="Calendário de turnos"></div>
                     <div class="shift-legend" aria-label="Legenda do calendário">
                         <span class="legend-work">Trabalho</span>
@@ -195,5 +200,26 @@
         </section>
     </main>
     <footer class="site-footer"><span>Simulador de Escala de Trabalho · demo v0.14.0</span><span>Escalas pessoais ficam no navegador; a API é local e demonstrativa.</span></footer>
+    <dialog id="orbit-day-dialog" class="orbit-day-dialog" aria-labelledby="orbit-day-title">
+        <div class="day-dialog-head"><span>MINHA ESCALA</span><button type="button" class="day-close" aria-label="Fechar ações do dia">×</button></div>
+        <h2 id="orbit-day-title">Dia selecionado</h2>
+        <p class="day-dialog-info"></p>
+        <div class="day-menu">
+            <button type="button" data-day-action="view"><span aria-hidden="true">◉</span> Só consultar</button>
+            <button type="button" data-day-action="edit"><span aria-hidden="true">↻</span> Alterar o dia</button>
+            <button type="button" data-day-action="note"><span aria-hidden="true">✎</span> Observação</button>
+        </div>
+        <form hidden>
+            <label>Como fica esse dia?
+                <select name="dayStatus"><option value="">Usar o ciclo original</option></select>
+            </label>
+            <label>Observação <span>(opcional)</span><textarea name="dayNote" rows="3" maxlength="240" placeholder="Ex.: troquei o plantão"></textarea></label>
+            <p>O ajuste vale só para este dia, no calendário deste navegador. Não muda o ciclo nem os relatórios.</p>
+            <div class="day-form-actions"><button type="button" class="day-back">Voltar</button><button type="submit">Salvar dia</button></div>
+        </form>
+        <p class="day-dialog-feedback" role="alert"></p>
+    </dialog>
 </body>
+</html>
+
 </html>

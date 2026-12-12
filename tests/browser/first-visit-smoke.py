@@ -21,30 +21,29 @@ def test_first_visit(browser, url, width):
     )
     page = context.new_page()
     page.goto(url, wait_until="domcontentloaded")
-    example = page.locator("#calendario-exemplo")
-    expect(example.get_by_text("DADOS FICTÍCIOS", exact=False)).to_be_visible()
-    if width >= 390:
-        days = example.locator("#exampleDays").bounding_box()
-        assert days and days["y"] + days["height"] <= 844, "O exemplo deve aparecer na primeira tela"
+    example = page.locator("#demo")
     initial_storage = page.evaluate("Object.keys(localStorage)")
     page.get_by_role("link", name="Testar com exemplo").click()
-    expect(example).to_be_focused()
-    saturday = example.get_by_role("button", name="sábado, 12 de dezembro: Folga")
-    saturday.focus()
+    expect(example.get_by_role("heading", name="Minha semana")).to_be_focused()
+    expect(example.get_by_text("Dados fictícios", exact=False)).to_be_visible()
+    saturday = example.get_by_role("button", name="sábado, 6 de março: folga")
     saturday.press("Enter")
-    expect(page.locator("#exampleDetail")).to_contain_text("Dia inteiro de folga")
+    expect(page.locator("#selected-result")).to_contain_text("Você está de folga")
+    expect(example).to_have_attribute("data-scene", "off")
     assert saturday.evaluate("(el) => getComputedStyle(el).transform") == "none"
     if width < 700:
         example.get_by_role("button", name="12×36").tap()
     else:
         example.get_by_role("button", name="12×36").click()
-    example.get_by_role("button", name="terça-feira, 8 de dezembro: Trabalho e folga").click()
-    expect(page.locator("#exampleDetail")).to_contain_text("00:00–06:00 · Trabalho")
-    expect(page.locator("#exampleDetail")).to_contain_text("06:00–24:00 · Folga")
+    example.get_by_role("button", name="quarta-feira, 3 de março: trabalho, 06h às 18h").click()
+    expect(page.locator("#selected-result")).to_contain_text("06h às 18h")
+    example.get_by_role("button", name="Noite").click()
+    expect(example).to_have_attribute("data-scene", "night")
+    expect(page.locator("#selected-result")).to_contain_text("06h às 18h")
     assert page.evaluate("Object.keys(localStorage)") == initial_storage
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
-    page.get_by_role("link", name="Montar minha escala").click()
+    page.get_by_role("link", name="Montar minha escala").first.click()
     expect(page.locator("#guideModels")).to_be_visible()
     expect(page.locator(".calendar-workspace")).to_be_hidden()
     page.locator("[data-guide-flow='hours']").click()
@@ -65,6 +64,55 @@ def test_first_visit(browser, url, width):
     context.close()
 
 
+def test_month_edit(browser, url, width):
+    context = browser.new_context(viewport={"width": width, "height": 844}, has_touch=width < 700)
+    page = context.new_page()
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(url + "demo/simulador.html#configurar")
+    page.locator("[data-guide-flow='admin']").click()
+    page.locator("#startDate").fill("2026-12-07")
+    page.get_by_role("button", name="Conferir próximos dias").click()
+    page.get_by_role("button", name="Guardar esta consulta").click()
+    page.get_by_role("button", name="Mês", exact=True).click()
+    december = page.locator('[data-calendar-date="2026-12-16"]')
+    if not december.count():
+        page.get_by_label("Qual data você quer consultar?").fill("2026-12-16")
+        page.get_by_role("button", name="Consultar data", exact=True).click()
+    if width < 700:
+        december.tap()
+    else:
+        december.press("Enter")
+    expect(page.get_by_role("dialog")).to_be_visible()
+    page.get_by_role("button", name="Alterar o dia").click()
+    page.get_by_label("Como fica esse dia?").select_option("off")
+    page.get_by_role("textbox", name="Observação").fill("Troca de plantão de teste")
+    page.get_by_role("button", name="Salvar dia").click()
+    expect(december).to_be_focused()
+    assert december.evaluate("(el) => getComputedStyle(el).transform") == "none"
+    expect(page.locator("#orbit-day-summary")).to_contain_text("Troca de plantão de teste")
+    page.goto(url + "demo/simulador.html#consultar")
+    page.reload()
+    page.get_by_role("button", name="Mês", exact=True).click()
+    if not december.count():
+        page.get_by_label("Qual data você quer consultar?").fill("2026-12-16")
+        page.get_by_role("button", name="Consultar data", exact=True).click()
+    expect(december).to_have_attribute("data-adjusted", "true")
+    december.click()
+    expect(page.get_by_role("dialog")).to_contain_text("Troca de plantão de teste")
+    page.keyboard.press("Escape")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.goto(url + "demo/mais.html")
+    backup = page.get_by_role("button", name="Neste dispositivo", exact=False)
+    backup.click()
+    expect(backup).to_have_attribute("aria-expanded", "true")
+    expect(page.get_by_role("link", name="Backup e importação", exact=False)).to_be_visible()
+    assert not errors, errors
+    context.close()
+    print(f"PASS: edição mensal preservada e menu Mais em {width}px")
+
+
+
 def main():
     root = Path(__file__).resolve().parents[2] / "docs"
     with ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=root)) as server:
@@ -72,53 +120,31 @@ def main():
         url = f"http://127.0.0.1:{server.server_port}/"
         try:
             with sync_playwright() as playwright:
-                browser = playwright.chromium.launch(executable_path=os.getenv("SIMULADOR_BROWSER") or None)
+                browser = playwright.chromium.launch(executable_path=os.getenv("SIMULADOR_BROWSER") or None, args=["--no-sandbox"])
                 for width in (320, 390, 1440):
                     test_first_visit(browser, url, width)
                     print(f"PASS: landing, example, real setup, consultation and restored schedule at {width}px")
-                context = browser.new_context(viewport={"width": 390, "height": 844}, reduced_motion="no-preference")
+                context = browser.new_context(viewport={"width": 1440, "height": 900})
                 page = context.new_page()
                 page.goto(url)
-                initial_storage = page.evaluate("Object.keys(localStorage)")
-                page.get_by_role("link", name="Testar com exemplo").click()
-                page.wait_for_function("document.querySelector('#calendario-exemplo').classList.contains('is-playing')")
-                page.wait_for_function("!document.querySelector('#calendario-exemplo').classList.contains('is-playing')")
-                card = page.locator("#calendario-exemplo")
-                box = card.bounding_box()
-                page.mouse.move(box["x"] + 25, box["y"] + 25)
-                page.wait_for_timeout(220)
-                first_angle = card.evaluate("el => getComputedStyle(el).transform")
-                page.mouse.move(box["x"] + box["width"] - 25, box["y"] + box["height"] - 25)
-                page.wait_for_timeout(220)
-                second_angle = card.evaluate("el => getComputedStyle(el).transform")
-                assert first_angle != "none" and first_angle != second_angle
-                page.locator("#exampleMotionToggle").click()
-                expect(card).to_have_css("transform", "none")
-                card.get_by_role("button", name="sábado, 12 de dezembro: Folga").click()
-                expect(page.locator("#exampleDetail")).to_contain_text("Dia inteiro de folga")
-                assert page.evaluate("Object.keys(localStorage)") == initial_storage
+                strip = page.locator("#story-strip")
+                strip.scroll_into_view_if_needed()
+                page.mouse.move(10, 15)
+                page.wait_for_function("document.querySelector('#story-strip').scrollLeft > 20", timeout=8500)
+                page.get_by_role("button", name="Pausar").click()
+                expect(page.get_by_role("button", name="Reproduzir")).to_be_visible()
                 context.close()
-                print("PASS: pointer tilt varies, motion toggle flattens the scene, no scale stored")
-                context = browser.new_context(viewport={"width": 390, "height": 844}, has_touch=True, reduced_motion="no-preference")
-                page = context.new_page()
-                page.goto(url)
-                page.get_by_role("link", name="Testar com exemplo").tap()
-                page.get_by_role("button", name="12×36").tap()
-                page.get_by_role("button", name="terça-feira, 8 de dezembro: Trabalho e folga").tap()
-                expect(page.locator("#exampleDetail")).to_contain_text("06:00–24:00 · Folga")
-                assert page.evaluate("getComputedStyle(document.querySelector('#exampleDays [aria-pressed=true]')).transform") != "none"
-                page.evaluate("scrollTo(0, document.body.scrollHeight)")
-                assert page.evaluate("scrollY") > 0
-                assert page.evaluate("Object.keys(localStorage).length") == 0
-                context.close()
-                print("PASS: touch lifts the selected day and scroll remains available")
+                print("PASS: carrossel avança sozinho e oferece pausa")
+                for width in (320, 390, 1440):
+                    test_month_edit(browser, url, width)
                 context = browser.new_context(java_script_enabled=False)
                 page = context.new_page()
                 page.goto(url)
-                expect(page.locator("#exampleFallback")).to_be_visible()
-                expect(page.locator("#exampleControls")).to_be_hidden()
+                expect(page.get_by_role("heading", name="Minha semana")).to_be_visible()
+                expect(page.locator("#selected-result")).to_contain_text("08h às 17h")
+                expect(page.get_by_role("link", name="Abrir simulador")).to_be_visible()
                 context.close()
-                print("PASS: fallback without JavaScript")
+                print("PASS: capa mantém acesso ao simulador sem JavaScript")
                 browser.close()
         finally:
             server.shutdown()

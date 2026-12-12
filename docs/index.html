@@ -1,131 +1,115 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Configure o início da sua escala e consulte trabalho, folga e turnos em um calendário. Teste 5x2, 12x36 e sequências rotativas no navegador, inclusive offline.">
-    <link rel="canonical" href="https://dinox75.github.io/simulador-escala-trabalho/">
-    <meta property="og:type" content="website">
-    <meta property="og:locale" content="pt_BR">
-    <meta property="og:title" content="Simulador de Escala de Trabalho">
-    <meta property="og:description" content="Seu ciclo de trabalho em um calendário. Configure uma vez, consulte quando precisar.">
-    <meta property="og:url" content="https://dinox75.github.io/simulador-escala-trabalho/">
-    <meta property="og:image" content="https://dinox75.github.io/simulador-escala-trabalho/assets/compartilhar.webp">
-    <meta property="og:image:alt" content="Captura da consulta e do calendário do Simulador de Escala de Trabalho">
-    <meta name="twitter:card" content="summary_large_image">
-    <link rel="icon" type="image/png" href="demo/icons/icon-v5-192.png">
-    <link rel="stylesheet" href="assets/exemplo-escala.css">
-    <script defer src="demo/calendar-core.js"></script>
-    <script defer src="demo/orbital-week.js"></script>
-    <script defer src="assets/exemplo-escala.js"></script>
-    <title>Simulador de Escala de Trabalho | Consulte turnos e folgas</title>
-    <style>
-        :root { color-scheme: dark; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; background: #101923; color: #eef5fa; }
-        * { box-sizing: border-box; }
-        body { margin: 0; }
-        a { color: inherit; }
-        a:focus-visible { outline: 3px solid #79c4f2; outline-offset: 4px; }
-        .wrap { width: min(100% - 40px, 1120px); margin-inline: auto; }
-        header { border-bottom: 1px solid #30475b; }
-        .topbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 72px; }
-        .brand { display: flex; align-items: center; gap: 11px; font-weight: 800; text-decoration: none; }
-        .brand img { width: 40px; height: 40px; border-radius: 9px; }
-        .topnav { display: flex; flex-wrap: wrap; gap: 18px; font-size: .9rem; }
-        .topnav a { color: #cbdae5; text-decoration: none; }
-        .topnav a:hover { color: #fff; text-decoration: underline; }
-        .hero { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, .78fr) minmax(0, 1.22fr); align-items: center; gap: clamp(28px, 4vw, 60px); width: 100%; min-height: calc(100svh - 72px); padding: 48px max(24px, calc((100vw - 1120px) / 2)); background: linear-gradient(160deg, #10293b 0%, #101923 68%); perspective: 1200px; }
-        .hero::before { position: absolute; z-index: -1; top: 62%; right: 0; left: 0; height: 1px; background: linear-gradient(90deg, transparent, #b78a4c75 55%, transparent); content: ""; pointer-events: none; }
-        .hero-copy { min-width: 0; animation: hero-enter 540ms ease-out both; }
-        .eyebrow { color: #8dcaf3; font-size: .78rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
-        h1 { margin: 10px 0 0; font-size: clamp(3.8rem, 7.3vw, 6.2rem); line-height: 1; letter-spacing: -.055em; }
-        .hero-promise { display: block; max-width: 17ch; margin: 6px 0 14px; font-size: clamp(1.6rem, 2.7vw, 2.5rem); font-weight: 700; line-height: 1.16; letter-spacing: -.025em; }
-        .lead { max-width: 47ch; margin: 0; color: #c3d5e3; font-size: clamp(.95rem, 1.2vw, 1.05rem); }
-        .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 10px; }
-        .button { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 10px 18px; border: 1px solid #83bde8; border-radius: 8px; font-weight: 750; text-align: center; text-decoration: none; }
-        .button.primary { border-color: #75bdf2; background: #2579b9; color: #fff; }
-        .button:hover { background: #245a83; }
-        .caption, .fine { color: #adc3d2; font-size: .82rem; }
-        .caption { margin: 0; }
-        section.block { padding: 54px 0; border-top: 1px solid #30475b; }
-        h2 { margin: 0 0 12px; font-size: clamp(1.5rem, 3vw, 2.3rem); line-height: 1.2; }
-        .block > p, .block .intro { max-width: 70ch; color: #c3d5e3; }
-        .use-cases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin-top: 28px; background: #355067; border: 1px solid #355067; }
-        .use-cases article { padding: 24px; background: #172633; }
-        .use-cases h3 { margin: 0 0 9px; font-size: 1.1rem; }
-        .use-cases p { margin: 0; color: #c3d5e3; font-size: .9rem; }
-        .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 28px 0 0; padding: 0; list-style: none; counter-reset: step; }
-        .steps li { padding: 0 10px 0 0; color: #d4e2ec; counter-increment: step; }
-        .steps li::before { display: block; width: 32px; height: 32px; margin-bottom: 10px; border: 1px solid #72bce9; border-radius: 50%; color: #91d4fc; content: counter(step); text-align: center; line-height: 30px; font-weight: 800; }
-        .install { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; padding: 26px; border-left: 4px solid #76c3ee; background: #1b3040; }
-        .install p { margin: 5px 0 0; color: #c3d5e3; }
-        footer { padding: 30px 0 60px; border-top: 1px solid #30475b; color: #b3c6d4; font-size: .86rem; }
-        footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; }
-        footer nav { display: flex; flex-wrap: wrap; gap: 16px; }
-        @keyframes hero-enter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-        @media (max-width: 760px) { .hero { grid-template-columns: 1fr; min-height: 0; padding: 28px 20px 42px; gap: 20px; } .use-cases, .steps { grid-template-columns: 1fr; } .topnav { gap: 10px; } }
-        @media (max-width: 480px) { .hero { padding: 26px 14px 34px; } .hero h1 { font-size: clamp(3.2rem, 13vw, 4.2rem); } .hero-promise { margin: 3px 0 9px; font-size: 1.42rem; } .lead { font-size: .94rem; line-height: 1.45; } .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 16px 0 9px; } .actions .button { padding: 8px; font-size: .82rem; } .caption { font-size: .75rem; } .topbar { gap: 10px; min-height: 68px; } .topnav { gap: 8px; white-space: nowrap; font-size: .72rem; } .brand { gap: 7px; font-size: .9rem; } .brand img { width: 36px; height: 36px; } }
-        @media (max-width: 350px) { .topnav a:first-child { display: none; } .actions { grid-template-columns: 1fr; } }
-        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } .hero-copy { animation: none; } }
-    </style>
-    <link rel="stylesheet" href="demo/orbita-theme.css">
-    <link rel="stylesheet" href="demo/orbital-week.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://dinox75.github.io/simulador-escala-trabalho/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Simulador de Escala de Trabalho">
+<meta property="og:description" content="Seu ciclo de trabalho em um calendário. Configure uma vez, consulte quando precisar.">
+<meta property="og:url" content="https://dinox75.github.io/simulador-escala-trabalho/">
+<meta property="og:image" content="https://dinox75.github.io/simulador-escala-trabalho/assets/compartilhar.webp">
+<meta property="og:image:alt" content="Captura da consulta e do calendário do Simulador de Escala de Trabalho">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="demo/icons/icon-v5-192.png">
+<meta name="theme-color" content="#101222">
+<title>Escalou — Sua próxima folga</title>
+<meta name="description" content="Uma demonstração interativa para entender sua escala e encontrar a próxima folga.">
+<link rel="stylesheet" href="assets/orbita/capa.css">
+<script defer src="demo/calendar-core.js"></script>
+<script type="module" src="assets/orbita/capa.js"></script>
 </head>
 <body>
-    <header>
-        <div class="topbar wrap">
-            <a class="brand" href="./"><img src="demo/icons/icon-v5-192.png" width="40" height="40" alt=""><span>Escalou</span></a>
-            <nav class="topnav" aria-label="Site"><a href="#como-funciona">Como funciona</a><a href="demo/simulador.html#consultar">Minha escala salva</a></nav>
+<a class="skip" href="#demo">Pular para a demonstração</a>
+<header class="shell top">
+  <a class="brand" href="./" aria-label="Escalou, início"><span class="logo" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6 20h10l-4 8L26 12H16l4-8z" fill="currentColor"/></svg></span>Escalou<span class="brand-point">.</span></a>
+  <a class="outline top-link" href="demo/simulador.html">Abrir simulador</a>
+</header>
+<main>
+ <section class="intro shell" aria-labelledby="headline">
+  <div class="intro-content">
+    <p class="eyebrow"><span></span> ESCALAS DE TRABALHO</p>
+    <h1 id="headline">Quando é minha<br><em>próxima folga?</em></h1>
+    <p class="lede">Veja seus dias de trabalho, seus turnos e suas folgas num só calendário.</p>
+    <div class="cta-row"><a class="solid" href="demo/simulador.html#configurar">Montar minha escala</a><a class="outline" href="#demo" data-example>Testar com exemplo</a></div>
+  </div>
+  <div class="chapter" aria-hidden="true"><span class="index">01 / 02</span><span>Da escala<br>à próxima folga</span><svg viewBox="0 0 36 34"><path d="M18 4v23m-8-8 8 8 8-8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></div>
+ </section>
+ <section class="exhibit" aria-label="Demonstração da escala">
+  <div class="shell exhibit-label"><span><b></b> DEMONSTRAÇÃO INTERATIVA</span><span class="exhibit-controls"><span class="scroll-hint">Role para aproximar</span><button id="motion-toggle" type="button" hidden>Sem animação</button></span></div>
+  <div class="pin-wrap">
+   <div class="mosaic" id="mosaic">
+    <div class="tile tile-work" aria-hidden="true">
+      <p class="tile-tag"><i></i> DIA DE TRABALHO</p>
+      <div class="work-glyph"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="tile-caption"><strong>08h — 17h</strong><small>Seu turno, sem adivinhação.</small></div>
+    </div>
+    <div class="tile tile-moon" aria-hidden="true">
+      <div class="moon"><i></i><i></i><i></i></div>
+      <p class="tile-tag"><i></i> PRÓXIMA FOLGA</p>
+      <div class="tile-caption"><strong>Seu próximo dia livre.</strong></div>
+    </div>
+    <div class="tile tile-orbit" aria-hidden="true">
+      <svg viewBox="0 0 290 160" fill="none"><g transform="rotate(-26 145 80)"><ellipse cx="145" cy="80" rx="109" ry="43"/><ellipse cx="145" cy="80" rx="91" ry="31"/><ellipse cx="145" cy="80" rx="73" ry="22"/><circle cx="77" cy="54" r="5" class="plot"/><circle cx="221" cy="105" r="4" class="plot"/></g><path d="M145 50v60m-30-30h60" opacity=".4"/><circle cx="145" cy="80" r="29" opacity=".4"/></svg>
+      <div class="tile-caption"><span class="tile-tag">CICLOS DE ESCALA</span><strong>5×2 / 12×36</strong></div>
+    </div>
+    <div class="tile tile-team" aria-hidden="true">
+      <p class="tile-tag"><i></i> VISÃO POR TURMA</p>
+      <div class="team-row"><b>A</b><i></i><small>Trabalho</small></div>
+      <div class="team-row"><b>B</b><i></i><small>Folga</small></div>
+    </div>
+    <div class="tile calendar-tile" id="demo" data-scene="morning">
+      <div class="week-sky" aria-hidden="true">
+        <i data-sky="morning"></i><i data-sky="afternoon"></i><i data-sky="night"></i><i data-sky="off"></i><i data-sky="vacation"></i>
+        <div class="week-orbit"></div>
+        <div class="lia-flight"><img src="assets/orbita/lia.svg" width="420" height="420" alt=""><span>GUIA DE ÓRBITA</span></div>
+      </div>
+      <div class="cal-content">
+        <div class="cal-head"><h2 id="demo-title" tabindex="-1">Minha semana</h2><span class="demo-badge">EXEMPLO</span></div>
+        <p class="cal-meta">1 a 7 de março de 2027 <span>·</span> Dados fictícios</p>
+        <div class="models" role="group" aria-label="Modelo de escala"><button type="button" data-model="5x2" aria-pressed="true">5×2</button><button type="button" data-model="12x36" aria-pressed="false">12×36</button></div>
+        <div class="day-result" id="day-result" role="status" aria-live="polite"><span id="selected-date">SEGUNDA-FEIRA, 1 DE MARÇO</span><strong id="selected-result">Você trabalha das 08h às 17h</strong><small id="next-break">Próxima folga: sábado, 6 de março.</small></div>
+        <div id="week" class="week" role="group" aria-label="Dias da semana"></div>
+        <noscript><p class="cal-help">Ative JavaScript para trocar datas ou acesse o simulador pelo link acima.</p></noscript>
+        <p class="cal-help">Toque em um dia para consultar o turno.</p>
+        <div class="scene-picker" role="group" aria-label="Cenário visual do exemplo">
+          <span>Ambiente</span><button type="button" data-scene-choice="auto" aria-pressed="true">Auto</button>
+          <button type="button" data-scene-choice="morning" aria-pressed="false">Manhã</button>
+          <button type="button" data-scene-choice="afternoon" aria-pressed="false">Tarde</button>
+          <button type="button" data-scene-choice="night" aria-pressed="false">Noite</button>
+          <button type="button" data-scene-choice="off" aria-pressed="false">Folga</button>
+          <button type="button" data-scene-choice="vacation" aria-pressed="false">Férias</button>
         </div>
-    </header>
-    <main>
-        <div class="hero">
-            <div class="hero-copy">
-                <span class="eyebrow">Calendário pessoal de turnos</span>
-                <h1>Escalou.<span class="hero-promise">Seu calendário de trabalho e folga.</span></h1>
-                <p class="lead">Teste 5×2 ou 12×36 com dados fictícios. Para montar sua escala, informe quando o ciclo começou.</p>
-                <div class="actions"><a class="button primary" id="testExample" href="#calendario-exemplo">Testar com exemplo</a><a class="button" href="demo/simulador.html#configurar">Montar minha escala</a></div>
-                <p class="caption">O exemplo não salva dados. Sua escala fica neste navegador.</p>
-            </div>
-            <section class="demo-card" id="calendario-exemplo" tabindex="-1" aria-labelledby="exampleHeading">
-                <div class="demo-kicker">DADOS FICTÍCIOS</div>
-                <h2 id="exampleHeading">Experimente o calendário</h2>
-                <p id="exampleHint">Escolha um ciclo e veja o que acontece em cada dia.</p>
-                <div class="demo-controls" id="exampleControls" hidden>
-                    <div class="demo-modes" role="group" aria-label="Ciclo de exemplo">
-                        <button type="button" data-example-mode="days" aria-pressed="true">5×2</button>
-                        <button type="button" data-example-mode="hours" aria-pressed="false">12×36</button>
-                    </div>
-                    <p class="demo-note" id="exampleRule"></p>
-                    <div class="orbital-controls" role="group" aria-label="Navegar pelas semanas de exemplo">
-                        <button id="examplePrevious" type="button" aria-label="Semana anterior">‹</button>
-                        <button id="exampleToday" type="button">Hoje no exemplo</button>
-                        <button id="exampleNext" type="button" aria-label="Próxima semana">›</button>
-                        <span class="orbital-range" id="exampleRange" aria-live="polite"></span>
-                    </div>
-                    <div class="demo-days" id="exampleDays" role="group" aria-label="Datas de exemplo"></div>
-                    <div class="demo-detail" id="exampleDetail" role="status" aria-atomic="true"></div>
-                </div>
-                <p class="demo-fallback" id="exampleFallback">No 5×2 deste exemplo, o primeiro dia de trabalho é segunda, 7/12. Sábado (12/12) e domingo (13/12) são folgas.</p>
-                <div class="demo-footer"><a class="demo-link" href="demo/simulador.html#configurar">Usar minhas próprias datas →</a><button class="demo-motion-toggle" id="exampleMotionToggle" type="button" aria-pressed="false">Vista 2D</button></div>
-            </section>
-        </div>
-        <section class="block wrap" id="exemplos">
-            <h2>Do ciclo simples ao plantão por horas</h2>
-            <p class="intro">O calendário mostra o resultado da sequência que você escolheu. É uma ferramenta de consulta pessoal, sem validar acordos ou regras trabalhistas.</p>
-            <div class="use-cases">
-                <article><h3>5 dias de trabalho, 2 de folga</h3><p>Escolha o primeiro dia de trabalho do ciclo. Consulte uma data futura e veja onde ela cai na repetição.</p></article>
-                <article><h3>Plantão 12x36</h3><p>Informe também a hora em que o trabalho começa. Um mesmo dia pode ter horas de trabalho e de folga; o detalhe mostra os intervalos.</p></article>
-                <article><h3>Turnos rotativos</h3><p>Monte uma sequência de manhãs, tardes, noites e folgas na ordem real. O primeiro item vale para a data inicial confirmada.</p></article>
-            </div>
-        </section>
-        <section class="block wrap" id="como-funciona">
-            <h2>Comece com sua referência real</h2>
-            <ol class="steps"><li>Escolha um modelo ou cadastre sua própria sequência.</li><li>Informe a data de início, confira a prévia e guarde a consulta no dispositivo.</li><li>Abra o calendário em 3 dias, 7 dias ou mês; toque numa data para ver detalhes.</li></ol>
-        </section>
-        <section class="block wrap">
-            <div class="install"><div><h2>Leve o calendário com você</h2><p>No Chrome para Android, use a opção de instalar quando aparecer. No Safari do iPhone, use Compartilhar → Adicionar à Tela de Início.</p><p class="fine">Faça backup antes de trocar ou limpar o navegador. A API de demonstração é apenas local.</p></div><a class="button primary" href="demo/simulador.html">Abrir PWA</a></div>
-        </section>
-    </main>
-    <footer><div class="wrap"><span>Projeto independente em teste · Simulador de Escala de Trabalho</span><nav aria-label="Informações"><a href="demo/sobre.html">Sobre</a><a href="demo/privacidade.html">Privacidade</a><a href="demo/termos.html">Termos</a><a href="demo/dados.html">Dados no dispositivo</a><a href="demo/documentacao.html">Documentação técnica</a></nav></div></footer>
+      </div>
+    </div>
+   </div>
+  </div>
+ </section>
+ <section class="shell project" id="projeto" aria-labelledby="project-title">
+  <div class="project-intro">
+    <div><p class="eyebrow"><span></span> POR QUE O ESCALOU EXISTE</p><h2 id="project-title">Da regra da escala<br>ao dia que importa.</h2></div>
+    <p>Quando a escala gira, nem sempre dá pra saber a próxima folga de cabeça. Você informa o começo do ciclo e o Escalou organiza a sequência em datas consultáveis. Dá pra planejar um compromisso, conferir um plantão ou comparar dois períodos sem refazer a conta.</p>
+  </div>
+  <div class="story-heading"><div><h3>O que dá pra montar</h3><p>Gira sozinho. Você também pode pausar, deslizar ou usar as setas.</p></div><div class="story-controls" aria-label="Navegar pelos modelos" hidden><button id="story-play" type="button" aria-controls="story-strip">Pausar</button><button id="story-prev" type="button" aria-label="Modelo anterior" aria-controls="story-strip">‹</button><button id="story-next" type="button" aria-label="Próximo modelo" aria-controls="story-strip">›</button></div></div>
+  <div id="story-strip" class="story-strip" tabindex="0" role="region" aria-label="Modelos e formas de consultar">
+    <article class="story-card" data-tone="mint"><span class="story-symbol">5×2</span><h4>Dias fixos ou em ciclo</h4><p>Informe o primeiro dia de trabalho. O calendário repete cinco dias de trabalho e dois de folga a partir dali.</p><a href="#demo" data-try="5x2">Testar o 5×2</a></article>
+    <article class="story-card" data-tone="blue"><span class="story-symbol">12×36</span><h4>Plantão contado por horas</h4><p>Informe o dia e a hora em que o primeiro plantão começa. Um mesmo dia pode ter horas de trabalho e de descanso.</p><a href="#demo" data-try="12x36">Testar o 12×36</a></article>
+    <article class="story-card" data-tone="plum"><span class="story-symbol story-cycle"><i>M</i><i>T</i><i>N</i></span><h4>Turnos rotativos</h4><p>Organize manhã, tarde, noite e folga na ordem em que se repetem. O primeiro item da sequência vale para a data inicial.</p><a href="demo/simulador.html#consultar">Abrir o simulador</a></article>
+    <article class="story-card" data-tone="night"><span class="story-symbol">3 · 7 · 31</span><h4>Consulte no seu ritmo</h4><p>Abra 3 dias para ver o que vem logo, 7 dias para planejar a semana ou o mês inteiro para enxergar o padrão.</p><a href="demo/simulador.html#consultar">Ver as três visualizações</a></article>
+  </div>
+  <p class="project-note">A escala fica no seu navegador. O Escalou ajuda na consulta pessoal; não substitui a escala oficial da empresa.</p>
+ </section>
+ <section class="outro shell">
+  <div><p class="eyebrow"><span></span> SUA VEZ</p><h2>E na sua escala?</h2><p>A semana acima é um exemplo. No simulador você usa sua data de início e o seu ciclo.</p></div>
+  <a class="solid" href="demo/simulador.html#configurar">Montar minha escala</a>
+ </section>
+ <section class="shell install-orbita" aria-labelledby="install-title">
+  <div><h2 id="install-title">Leve a sua escala no celular</h2>
+  <p>No Chrome para Android, procure a opção de instalar. No Safari do iPhone, use Compartilhar → Adicionar à Tela de Início. O calendário pessoal funciona offline depois do primeiro acesso.</p></div>
+  <a class="outline" href="demo/simulador.html">Abrir aplicativo</a>
+ </section>
+</main>
+<footer class="shell foot"><span>Escalou. <b>·</b> Projeto independente</span><nav aria-label="Informações do Escalou"><a href="demo/sobre.html">Sobre</a><a href="demo/privacidade.html">Privacidade</a><a href="demo/termos.html">Termos</a><a href="demo/dados.html">Backup</a><a href="demo/documentacao.html">Documentação</a></nav></footer>
 </body>
 </html>

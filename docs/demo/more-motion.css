@@ -1,0 +1,17 @@
+.more-page .more-main{width:min(100% - 32px,850px)}
+.more-page h1{font-size:clamp(2.18rem,5vw,4.2rem);letter-spacing:-.075em}
+.more-page .more-group{margin-top:11px;border:1px solid var(--line);background:var(--surface);border-radius:16px;overflow:hidden}
+.more-page .more-group:first-of-type{margin-top:30px}
+.more-page .more-group h2{margin:0}
+.more-group h2 button{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;width:100%;min-height:74px;padding:11px 16px;border:0;background:transparent;color:var(--text);font:inherit;font-weight:780;text-align:left;cursor:pointer}
+.more-group button small{display:block;color:var(--muted);font-size:.75rem;font-weight:500;margin-top:4px}
+.more-group .more-number,.more-group .more-icon{display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--line);border-radius:11px;color:var(--primary);background:var(--surface-muted);font-family:monospace}
+.more-group .more-icon{width:34px;height:34px;font-size:1.2rem;transition:rotate .23s ease;rotate:0deg}
+.more-group button[aria-expanded=true] .more-icon{rotate:45deg}
+.more-group button:hover,.more-group button:focus-visible{background:var(--surface-muted);outline:2px solid var(--primary);outline-offset:-3px}
+.more-panel{display:grid;grid-template-rows:0fr}
+.more-panel>div{min-height:0;overflow:hidden}
+.more-group:has(button:disabled) .more-panel{grid-template-rows:1fr}
+.more-group .more-links a{min-height:64px;padding-inline:clamp(15px,7vw,69px)}
+.more-group .more-links li:last-child{border-bottom:0}
+@media(prefers-reduced-motion:reduce){.more-group .more-icon{transition:none}}
