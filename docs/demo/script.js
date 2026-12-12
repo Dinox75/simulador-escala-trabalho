@@ -1187,8 +1187,10 @@ function renderCalendar() {
     if (focusedDate) elements.calendarGrid.querySelector(`[data-calendar-date="${focusedDate}"]`)?.focus({ preventScroll: true });
     const {type, start, work, off, turns} = spec;
     const identity = getConfirmedSimulatorIdentity();
-    const scope = JSON.stringify([identity.flow, identity.name, type, +start, work, off, turns]);
-    window.dispatchEvent(new CustomEvent("escalou:calendar-ready", {detail: {scope, month: view === "month", selectedDate}}));
+    const wallStart = $(type === TIPO_CICLO_HORAS ? "#startDateTime" : "#startDate").value;
+    const scope = JSON.stringify([identity.flow, identity.name, type, wallStart, work, off, turns]);
+    const legacyScope = JSON.stringify([identity.flow, identity.name, type, +start, work, off, turns]);
+    window.dispatchEvent(new CustomEvent("escalou:calendar-ready", {detail: {scope, legacyScope, month: view === "month", selectedDate}}));
     updateOrbitalWeek?.();
     if (elements.calendarContext) {
         elements.calendarContext.textContent = spec.type === TIPO_CICLO_HORAS
