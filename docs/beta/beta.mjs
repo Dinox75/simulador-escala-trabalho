@@ -1,9 +1,15 @@
 const base='https://tvvoevkpgjspttnqgijl.supabase.co/functions/v1/beta-flow/';
 const $=id=>document.getElementById(id);
+const apkEndpoint='https://tvvoevkpgjspttnqgijl.supabase.co/functions/v1/escalou-android-download';
+const publishable='sb_publishable_cvcYmy1PrViWucVSjAqwwQ_YZawBEst';
+if(new URLSearchParams(location.search).get('destino')==='android'){
+ $('beta-heading').textContent='Baixar o Escalou para Android';
+ $('android-info').hidden=false;
+}
 const groups=['email-form','otp-form','profile-form','success'];
 let session='', email='', version='', busy=false;
 const say=t=>{$('status').textContent=t};
-function show(id,focus){groups.forEach(x=>$(x).hidden=x!==id);$('logout').hidden=!session;$(focus)?.focus()}
+function show(id,focus){groups.forEach(x=>$(x).hidden=x!==id);$('logout').hidden=!session;$('request-access').hidden=!!session;$(focus)?.focus()}
 async function api(action,body={}){
  const headers={'content-type':'application/json'};
  if(session)headers.authorization='Bearer '+session;
@@ -27,3 +33,21 @@ on('otp-form',async()=>{const r=await api('verify',{email,code:$('otp').value});
 on('profile-form',async()=>{displayProfile(await api('save',{name:$('name').value,accepted:$('accept').checked?version:''}))});
 $('back').onclick=()=>{if(busy)return;$('otp').value='';show('email-form','email');say('')};
 $('logout').onclick=async()=>{if(busy)return;busy=true;try{await api('logout')}catch{}finally{session='';busy=false;$('email').value=$('otp').value='';show('email-form','email');say('Você saiu da conta neste navegador.')}};
+
+$('download-apk').onclick=async()=>{
+ if(!session||busy||$('success').hidden)return;
+ const button=$('download-apk');button.disabled=true;busy=true;
+ try{
+  say('Preparando o download…');
+  const r=await fetch(apkEndpoint,{method:'POST',headers:{apikey:publishable,authorization:'Bearer '+session},credentials:'omit',cache:'no-store',redirect:'error'});
+  if(r.status===401||r.status===403){
+   session='';show('email-form','email');say('A sessão expirou ou o e-mail não está liberado. Confirme sua conta ou abra o formulário abaixo.');return;
+  }
+  if(!r.ok||!r.headers.get('content-type')?.startsWith('application/vnd.android.package-archive'))throw new Error();
+  const file=await r.blob();if(file.size===0||file.size>12000000)throw new Error();
+  const url=URL.createObjectURL(file);
+  const link=document.createElement('a');link.href=url;link.download='Escalou-Android-Beta-0.5.1.apk';document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);say('Download iniciado. Abra o arquivo no Android para instalar.');
+ }catch{say('Não foi possível baixar agora. Tente novamente ou use o calendário no navegador.')}
+ finally{button.disabled=false;busy=false;}
+};

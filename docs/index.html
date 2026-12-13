@@ -17,6 +17,7 @@
 <title>Escalou — Sua próxima folga</title>
 <meta name="description" content="Uma demonstração interativa para entender sua escala e encontrar a próxima folga.">
 <link rel="stylesheet" href="assets/orbita/capa.css?v=4bd348e">
+<link rel="stylesheet" href="android-beta.css">
 <script defer src="demo/calendar-core.js"></script>
 <script type="module" src="assets/orbita/capa.js?v=4bd348e"></script>
 </head>
@@ -32,7 +33,7 @@
     <p class="eyebrow"><span></span> ESCALAS DE TRABALHO</p>
     <h1 id="headline">Quando é minha<br><em>próxima folga?</em></h1>
     <p class="lede">Veja seus dias de trabalho, seus turnos e suas folgas num só calendário.</p>
-    <div class="cta-row"><a class="solid" href="demo/simulador.html#configurar">Montar minha escala</a><a class="outline" href="#demo" data-example>Testar com exemplo</a><a class="outline" href="#baixar">App Android</a></div>
+    <div class="cta-row"><a class="solid" href="demo/simulador.html#configurar">Montar minha escala</a><a class="outline" href="#demo" data-example>Testar com exemplo</a><a class="outline" href="#baixar">Baixar para Android</a></div>
   </div>
   <div class="chapter" aria-hidden="true"><span class="index">01 / 02</span><span>Da escala<br>à próxima folga</span><svg viewBox="0 0 36 34"><path d="M18 4v23m-8-8 8 8 8-8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></div>
  </section>
@@ -116,15 +117,19 @@
   <div><p class="eyebrow"><span></span> SUA VEZ</p><h2>E na sua escala?</h2><p>A semana acima é um exemplo. No simulador você usa sua data de início e o seu ciclo.</p></div>
   <a class="solid" href="demo/simulador.html#configurar">Montar minha escala</a>
  </section>
- <section class="shell install-orbita" id="baixar" aria-labelledby="install-title">
+ <section class="shell install-orbita android-download" id="baixar" aria-labelledby="install-title">
   <div>
-    <p class="eyebrow"><span></span> ESCALOU INDIVIDUAL</p>
-    <h2 id="install-title">Sua escala no celular</h2>
-    <p>O app para Android traz um widget para consultar seus próximos dias direto na tela inicial.</p>
-    <p><strong>Android em beta fechado.</strong> O download ainda não está disponível ao público.</p>
-    <p>No iPhone e no Android, você já pode usar o calendário pelo navegador, sem baixar APK.</p>
+    <p class="eyebrow"><span></span> ESCALOU INDIVIDUAL · BETA FECHADA</p>
+    <h2 id="install-title">Baixar o Escalou para Android</h2>
+    <p>Consulte a escala no app e veja os próximos dias no widget da tela inicial. Android 8 ou superior.</p>
+    <p>O APK é liberado só para inscritos aprovados. Confirme o mesmo e-mail que usou no formulário.</p>
+    <div class="android-download-actions">
+      <a class="solid" href="beta/?destino=android">Já fui aprovado: baixar APK</a>
+      <a class="outline" href="https://forms.gle/9SLvnR3XTsrxPg4VA">Ainda não fui aprovado: abrir formulário</a>
+    </div>
+    <p class="android-download-note">Se você já se inscreveu, espere o convite. A instalação é fora da Play Store e o Android pode verificar o arquivo.</p>
+    <a class="android-browser" href="demo/simulador.html">Usar no navegador, sem instalar</a>
   </div>
-  <a class="outline" href="demo/simulador.html">Usar no navegador</a>
  </section>
 </main>
 <footer class="shell foot"><span>Escalou. <b>·</b> Projeto independente</span><nav aria-label="Informações do Escalou"><a href="demo/sobre.html">Sobre</a><a href="demo/privacidade.html">Privacidade</a><a href="demo/termos.html">Termos</a><a href="demo/dados.html">Backup</a><a href="demo/documentacao.html">Documentação</a></nav></footer>

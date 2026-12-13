@@ -1,0 +1,8 @@
+.install-orbita.android-download{display:block;text-align:center}
+.android-download>div{max-width:46rem;margin-inline:auto}
+.android-download .eyebrow{justify-content:center}
+.android-download-actions{display:flex;justify-content:center;align-items:stretch;flex-wrap:wrap;gap:.75rem;margin:1.25rem auto}
+.android-download-actions>a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;text-align:center}
+.android-download-note{max-width:40rem;margin:1.15rem auto}
+.android-browser{display:inline-block;padding:.5rem;text-underline-offset:.2em}
+@media(max-width:520px){.android-download-actions>a{width:100%}}
