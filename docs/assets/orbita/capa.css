@@ -12,13 +12,20 @@
 .outro{padding-block:69px;display:flex;align-items:end;justify-content:space-between;gap:24px}.outro h2{font:700 clamp(2.4rem,6vw,4.85rem)/1 var(--space);letter-spacing:-.07em;margin:0}.outro p:last-child{color:var(--muted);margin:.65rem 0 0;max-width:48ch}.outro a{flex-shrink:0}.foot{border-top:1px solid var(--line);padding:18px 0 32px;display:flex;gap:8px 20px;justify-content:space-between;flex-wrap:wrap;color:var(--muted);font-size:.78rem}.foot b{color:var(--menta)}
 @media(max-width:959px){.shell{width:calc(100% - 40px)}.mosaic{height:485px;max-width:720px}.calendar-tile{top:6%;left:8%;width:84%;height:88%}.tile-work,.tile-moon,.tile-orbit,.tile-team{height:41%;width:44%}.tile-work{left:3%;top:4%}.tile-moon{left:3%;top:55%}.tile-orbit{right:3%;top:4%}.tile-team{right:3%;top:55%}.mosaic.is-expanded .calendar-tile{left:3%;width:94%;top:4%;height:92%}.mosaic.is-expanded .tile-work,.mosaic.is-expanded .tile-moon{left:-18%}.mosaic.is-expanded .tile-orbit,.mosaic.is-expanded .tile-team{right:-18%}.chapter{display:none}.intro{min-height:auto;padding-block:31px}.intro h1{font-size:clamp(3rem,10vw,5.7rem)}.calendar-tile{scroll-margin-top:12px}.scroll-hint{display:none!important}}
 @media(max-width:540px){.shell{width:calc(100% - 32px)}.top{min-height:62px}.brand{font-size:1.42rem}.top-link{min-height:40px;padding:5px 10px;font-size:.78rem}.intro{padding-block:26px}.intro h1{font-size:clamp(2.65rem,11.6vw,4rem)}.lede{font-size:.94rem;margin:12px 0 14px}.cta-row .outline,.cta-row .solid{padding:7px 9px;font-size:.79rem}.mosaic{height:365px}.calendar-tile{left:5%;width:90%}.cal-head h2{font-size:1.75rem}.cal-meta{font-size:.75rem}.cal-content{padding:11px}.week{gap:2px}.week button{border-radius:6px;min-height:60px}.week span{font-size:.61rem}.week b{font-size:1rem}.outro{padding-block:37px;display:grid;justify-items:start}.chapter{display:none}}
-@media(prefers-reduced-motion:reduce){.scroll-hint{display:none!important}}
 [hidden]{display:none!important}
 .intro{isolation:isolate}
 .intro::after{inset:0 -10px 0 49%;background:linear-gradient(90deg,var(--bg),#0d0e1970 36%,#0d0e1915),url(./eclipse.webp) 100% 57%/cover;opacity:.6;mask-image:linear-gradient(transparent,black 21%,black 80%,transparent)}
 .exhibit-controls{display:flex;align-items:center;gap:12px}
-#motion-toggle{padding:3px 7px;background:#161829;color:#dad6ff;border:1px solid var(--line);border-radius:6px;min-height:30px;font:700 .72rem var(--space)}
-@media(max-width:540px){.intro::after{inset:0 -16px 0 44%;opacity:.28}#motion-toggle{min-height:36px}.week span:first-child{font-size:.64rem}}
+.motion-settings{position:relative;z-index:4;letter-spacing:normal}
+.motion-settings summary{min-height:36px;display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--lilac);font-weight:650;white-space:nowrap;padding:3px 6px}
+.motion-settings summary::after{content:"";width:6px;height:6px;border-right:1px solid currentColor;border-bottom:1px solid currentColor;transform:rotate(45deg);margin:0 2px 3px}
+.motion-settings[open] summary::after{transform:rotate(225deg);margin-bottom:-3px}
+.motion-panel{position:absolute;right:0;top:100%;width:14rem;display:grid;gap:8px;padding:12px;background:#161829;color:#eeebff;border:1px solid var(--line);border-radius:9px;box-shadow:0 12px 26px #0006;font:500 .84rem/1.35 var(--space)}
+.motion-panel select{width:100%;min-height:40px;padding:5px;color:#eeebff;background:#24243b;border:1px solid var(--line);border-radius:6px;font:inherit}
+.motion-panel p{margin:0;color:var(--muted)}
+.motion-settings :is(summary,select):focus-visible{outline:2px solid var(--menta);outline-offset:2px}
+@media(max-width:540px){.motion-settings summary{min-height:44px}.exhibit-label{letter-spacing:.06em}}
+@media(max-width:540px){.intro::after{inset:0 -16px 0 44%;opacity:.28}.week span:first-child{font-size:.64rem}}
 @media(max-width:959px){.tile:not(.calendar-tile) .tile-tag,.tile:not(.calendar-tile) .tile-caption,.tile-team .team-row{visibility:hidden}}
 
 /* The mosaic fills the whole pinned viewport; the opening copy stays unchanged. */

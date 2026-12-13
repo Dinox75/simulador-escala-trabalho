@@ -37,7 +37,19 @@
   <div class="chapter" aria-hidden="true"><span class="index">01 / 02</span><span>Da escala<br>à próxima folga</span><svg viewBox="0 0 36 34"><path d="M18 4v23m-8-8 8 8 8-8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></div>
  </section>
  <section class="exhibit" aria-label="Demonstração da escala">
-  <div class="shell exhibit-label"><span><b></b> DEMONSTRAÇÃO INTERATIVA</span><span class="exhibit-controls"><span class="scroll-hint">Role para aproximar</span><button id="motion-toggle" type="button" hidden>Sem animação</button></span></div>
+  <div class="shell exhibit-label"><span><b></b> DEMONSTRAÇÃO INTERATIVA</span><span class="exhibit-controls"><span class="scroll-hint">Role para aproximar</span><details class="motion-settings" id="cover-motion" hidden>
+      <summary>Animação da capa</summary>
+      <div class="motion-panel">
+        <label for="motion-choice">Zoom ao rolar</label>
+        <select id="motion-choice" aria-describedby="motion-help">
+          <option value="system">Seguir o sistema</option>
+          <option value="on">Ativar neste navegador</option>
+          <option value="off">Desativar neste navegador</option>
+        </select>
+        <p id="motion-help">Só afeta a capa neste navegador.</p>
+        <p id="motion-status" role="status" hidden></p>
+      </div>
+    </details></span></div>
   <div class="pin-wrap">
    <div class="mosaic" id="mosaic">
     <div class="tile tile-work" aria-hidden="true">

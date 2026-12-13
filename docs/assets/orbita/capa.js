@@ -74,25 +74,39 @@ function loadScript(src){
   script.src=new URL(src,import.meta.url).href;script.onload=resolve;script.onerror=reject;document.head.append(script);
  });
 }
-const toggle=$('#motion-toggle');
-let loadMotion,motionSession,enabled=true;
-function syncMotion(){
- document.documentElement.classList.toggle('motion-disabled',!enabled);
- window.dispatchEvent(new Event('orbita-motion'));
- toggle.hidden=!motion.matches||!loadMotion;
- if(!enabled||!motion.matches){motionSession?.revert();motionSession=null;return}
- if(!motionSession)configureMotion();
+const settings=$('#cover-motion'),choice=$('#motion-choice'),motionStatus=$('#motion-status');
+const motionKey='escalou.orbita.scroll-motion.v1';
+const modes=new Set(['system','on','off']);
+let mode='system',loadMotion,motionSession,nearby=false;
+try{const saved=localStorage.getItem(motionKey);if(modes.has(saved))mode=saved}catch{}
+choice.value=mode;settings.hidden=false;
+const allowZoom=()=>mode==='on'||(mode==='system'&&motion.matches);
+function setMotionStatus(message){
+ motionStatus.hidden=!message;motionStatus.textContent=message||'';
 }
-toggle.addEventListener('click',()=>{
- enabled=!enabled;
- toggle.textContent=enabled?'Sem animação':'Ativar animação';
+function syncMotion(){
+ if(!allowZoom()){motionSession?.revert();motionSession=null;return}
+ if(!(nearby||mode==='on')||motionSession)return;
+ if(!loadMotion){
+  loadMotion=loadEngine().then(()=>{
+   if(allowZoom()&&!motionSession)configureMotion();
+  }).catch(()=>{
+   loadMotion=null;
+   if(allowZoom())setMotionStatus('Não foi possível carregar a animação. Tente novamente ao reabrir a página.');
+  });
+ }else loadMotion.then(()=>{if(allowZoom()&&!motionSession&&window.gsap&&window.ScrollTrigger&&window.Flip)configureMotion()});
+}
+choice.addEventListener('change',()=>{
+ if(!modes.has(choice.value))return;
+ mode=choice.value;
+ setMotionStatus('');
+ try{
+  if(mode==='system')localStorage.removeItem(motionKey);
+  else localStorage.setItem(motionKey,mode);
+ }catch{setMotionStatus('A escolha vale só até fechar esta página.')}
  syncMotion();
 });
-const startMotion=()=>{
- if(!motion.matches){syncMotion();return}
- loadMotion??=loadEngine().catch(()=>null);
- loadMotion.then(ready=>{if(ready)syncMotion()});
-};
+motion.addEventListener('change',syncMotion);
 async function loadEngine(){
  await loadScript('../../demo/vendor/gsap.min.js');
  await Promise.all([loadScript('../../demo/vendor/ScrollTrigger.min.js'),loadScript('../../demo/vendor/Flip.min.js')]);
@@ -104,10 +118,8 @@ function configureMotion(){
  motionSession=gsap.matchMedia();
  motionSession.add({
   desktop:'(min-width: 960px) and (min-height: 580px)',
-  mobile:'(max-width: 959px), (max-height: 579px)',
-  allowed:'(prefers-reduced-motion: no-preference)'
+  mobile:'(max-width: 959px), (max-height: 579px)'
  },context=>{
-  if(!context.conditions.allowed)return;
   const desktop=context.conditions.desktop;
   const mosaic=$('#mosaic'),tiles=mosaic.querySelectorAll('.tile');
   function endLayout(){
@@ -148,10 +160,10 @@ function configureMotion(){
  });
 }
 if('IntersectionObserver' in window){
- const io=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){startMotion();io.disconnect()}},{rootMargin:'150px'});
+ const io=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){nearby=true;syncMotion();io.disconnect()}},{rootMargin:'150px'});
  io.observe($('#mosaic'));
- motion.addEventListener('change',startMotion);
-}
+}else nearby=true;
+syncMotion();
 
 const strip=$('#story-strip'),previous=$('#story-prev'),next=$('#story-next'),play=$('#story-play');
 const cards=[...strip.children];
@@ -164,7 +176,7 @@ for(const card of cards){
 }
 let storyTimer, visible=false, stopped=false, over=false, swiping=false;
 const cycleWidth=()=>strip.children[cards.length].offsetLeft-cards[0].offsetLeft;
-const canAuto=()=>enabled&&motion.matches;
+const canAuto=()=>motion.matches;
 function updatePlay(){
  play.hidden=!canAuto();
  play.textContent=stopped?'Reproduzir':'Pausar';
@@ -197,7 +209,7 @@ strip.addEventListener('pointerdown',()=>{swiping=true;scheduleStory()},{passive
 for(const type of ['pointerup','pointercancel'])window.addEventListener(type,()=>{if(swiping){swiping=false;scheduleStory()}},{passive:true});
 strip.addEventListener('focusin',scheduleStory);strip.addEventListener('focusout',()=>setTimeout(scheduleStory,0));
 document.addEventListener('visibilitychange',scheduleStory);
-for(const target of [motion,window])target.addEventListener(target===window?'orbita-motion':'change',()=>{updatePlay();scheduleStory()});
+motion.addEventListener('change',()=>{updatePlay();scheduleStory()});
 if('IntersectionObserver' in window){
  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;scheduleStory()},{threshold:.4}).observe(strip);
 }
