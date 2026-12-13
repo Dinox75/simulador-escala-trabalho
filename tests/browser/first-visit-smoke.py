@@ -1,6 +1,7 @@
 """Run: pip install playwright; playwright install chromium; python tests/browser/first-visit-smoke.py."""
 
 import os
+import re
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -64,6 +65,37 @@ def test_first_visit(browser, url, width):
     context.close()
 
 
+def test_cover_motion_preference(browser, url):
+    context = browser.new_context(
+        viewport={"width": 1440, "height": 900}, reduced_motion="reduce",
+    )
+    page = context.new_page()
+    page.goto(url)
+    page.locator("#mosaic").scroll_into_view_if_needed()
+    page.get_by_text("Animação da capa", exact=True).click(timeout=2500)
+    choice = page.get_by_label("Zoom ao rolar")
+    expect(choice).to_have_value("system")
+    assert not page.evaluate("!!window.ScrollTrigger")
+    choice.select_option("on")
+    page.wait_for_function("window.ScrollTrigger?.getAll().length === 1")
+    before = page.locator("#demo").bounding_box()["width"]
+    page.evaluate("()=>{const t=ScrollTrigger.getAll()[0]; scrollTo(0,t.start + (t.end-t.start)*.97)}")
+    page.wait_for_function("(w)=>document.querySelector('#demo').getBoundingClientRect().width > w*1.2", arg=before)
+    page.reload()
+    page.get_by_text("Animação da capa", exact=True).click()
+    expect(choice).to_have_value("on")
+    choice.select_option("system")
+    expect(page.locator("html")).not_to_have_class(re.compile(r"\bhas-scroll-motion\b"))
+    page.get_by_role("button", name="sábado, 6 de março: folga").click()
+    expect(page.locator("#selected-result")).to_contain_text("Você está de folga")
+    page.emulate_media(reduced_motion="no-preference")
+    page.wait_for_function("window.ScrollTrigger?.getAll().length === 1")
+    choice.select_option("off")
+    expect(page.locator("html")).not_to_have_class(re.compile(r"\bhas-scroll-motion\b"))
+    context.close()
+    print("PASS: preferência do sistema, ativação voluntária, expansão, persistência e retorno")
+
+
 def test_month_edit(browser, url, width):
     context = browser.new_context(viewport={"width": width, "height": 844}, has_touch=width < 700)
     page = context.new_page()
@@ -124,6 +156,7 @@ def main():
                 for width in (320, 390, 1440):
                     test_first_visit(browser, url, width)
                     print(f"PASS: landing, example, real setup, consultation and restored schedule at {width}px")
+                test_cover_motion_preference(browser, url)
                 context = browser.new_context(viewport={"width": 1440, "height": 900})
                 page = context.new_page()
                 page.goto(url)
