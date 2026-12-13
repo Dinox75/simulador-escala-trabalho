@@ -1,0 +1,12 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Escalou | Beta fechada</title><link rel="stylesheet" href="./beta.css">
+<body><main><p class="brand">◒ ESCALOU <span>BETA FECHADA</span></p><h1>A sua escala começa aqui</h1><p>Use o mesmo e-mail da inscrição. O código chega separado do convite.</p>
+ <form id="email-form"><label for="email">E-mail</label><input required type="email" id="email" maxlength="254" autocomplete="email"><button>Pedir código por e-mail</button></form>
+ <form id="otp-form" hidden><label for="otp">Código de acesso</label><input required type="text" id="otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}([0-9]{2})?" maxlength="8"><button>Confirmar código</button><button type="button" class="secondary" id="back">Trocar e-mail ou pedir outro código</button></form>
+ <form id="profile-form" hidden><label for="name">Como quer ser chamado?</label><input id="name" name="name" maxlength="60" minlength="2" required autocomplete="nickname">
+ <details><summary>Termos da beta e privacidade</summary><p>Esta beta individual é para teste; o calendário pessoal não substitui a escala oficial do empregador. A beta usa o e-mail da inscrição para aprovar o acesso, enviar o convite e verificar o código. Reteremos o nome de exibição, o registro do aceite e o estado dos envios para operar o teste. O Google Forms e o Planilhas recebem as inscrições, o Supabase verifica a conta, e a Brevo entrega os e-mails. O calendário pessoal não é sincronizado com a conta; fica no navegador. Para dúvidas, correção ou exclusão dos dados desta beta, fale com a equipe pelo canal do convite. Não compartilhe códigos de acesso.</p></details>
+ <label class="check"><input id="accept" type="checkbox" required> Aceito os termos da beta e li o aviso de privacidade.</label><button>Salvar e continuar</button></form>
+ <section id="success" hidden><p id="welcome"></p><a class="button" href="../demo/simulador.html">Abrir meu calendário</a></section>
+ <button type="button" id="logout" class="secondary" hidden>Sair da conta</button>
+ <p id="status" role="status" aria-live="polite"></p><a class="guest" href="../demo/simulador.html">Continuar sem conta com calendário pessoal</a>
+</main><script type="module" src="./beta.mjs"></script></body></html>
