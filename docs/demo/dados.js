@@ -7,6 +7,7 @@
     const count = document.querySelector("#storedCount");
     const feedback = document.querySelector("#dataFeedback");
     const exportButton = document.querySelector("#exportBackup");
+    const compatExportButton = document.querySelector("#exportCompatBackup");
     const widgetExportButton = document.querySelector("#exportWidgetBackup");
     const fileInput = document.querySelector("#importFile");
     const preview = document.querySelector("#importPreview");
@@ -37,13 +38,17 @@
             current = stored.scales;
             currentReferences = references.read(localStorage);
             count.textContent = `${current.length} escala${current.length === 1 ? "" : "s"} salva${current.length === 1 ? "" : "s"} neste navegador.`;
+            const active = activeSelection.read(localStorage);
+            count.textContent += active ? ` Em uso: ${active.scale?.nome || "escala guardada"}.` : " Nenhuma escala em uso.";
             exportButton.disabled = false;
+            if (compatExportButton) compatExportButton.disabled = false;
             widgetExportButton.disabled = false;
             return true;
         } catch (error) {
             current = [];
             count.textContent = "Os dados locais precisam de revisão; nenhuma escala foi alterada.";
             exportButton.disabled = true;
+            if (compatExportButton) compatExportButton.disabled = true;
             widgetExportButton.disabled = true;
             clearPreview();
             message(error.message, true);
@@ -51,24 +56,32 @@
         }
     }
 
-    function downloadBackup(widget = false) {
+    async function downloadBackup(widget = false, compat = false) {
         try {
+            if (!refreshCurrent()) return;
             const text = widget ? backup.createWidgetBackup(current) :
-                backup.createBackup(current, references.mergeImport(currentReferences, [], current, 1));
+                compat ? backup.createBackup(current, references.mergeImport(currentReferences, [], current, 1)) :
+                    backup.createPersonalBackup(localStorage);
+            const name = `${widget ? "backup-widget-v1" : compat ? "backup-escalas-v2" : "escalou-backup-v3"}-${new Date().toISOString().slice(0, 10)}.json`;
+            if (window.Capacitor?.isNativePlatform?.() && typeof window.Capacitor?.Plugins?.EscalouWidget?.saveBackup === "function") {
+                const result = await window.Capacitor.Plugins.EscalouWidget.saveBackup({ text, name });
+                message(result.saved ? "Backup salvo no local escolhido." : "Exportação cancelada. Seus dados continuam no aparelho.");
+                return;
+            }
             const url = URL.createObjectURL(new Blob([text], { type: "application/json;charset=utf-8" }));
             const link = document.createElement("a");
             link.href = url;
-            link.download = `${widget ? "backup-widget-v1" : "backup-escalas-v2"}-${new Date().toISOString().slice(0, 10)}.json`;
+            link.download = name;
             document.body.append(link);
             link.click();
             link.remove();
             setTimeout(() => URL.revokeObjectURL(url), 1000);
-            message(widget ? "Arquivo v1 para o widget baixado. Ele não contém referências." :
-                "Backup v2 com referências baixado. Guarde o arquivo fora deste dispositivo.");
+            message("Download solicitado. Confira se o arquivo apareceu e guarde uma cópia fora deste dispositivo.");
         } catch (error) { message(error.message, true); }
     }
 
     function activeImportEffect(active, scales, nextReferences, version) {
+        if (version === 3) return { remove: false, start: null };
         if (!active) return { remove: false, start: null };
         if (activeSelection.invalidatedByReplacement(active, current, scales)) {
             return { remove: true, start: null, reason: "cadastro removido ou alterado" };
@@ -81,6 +94,13 @@
             return { remove: true, start: null, reason: "referência ausente no backup v2" };
         }
         return { remove: false, start: start && start !== active.start ? start : null };
+    }
+
+    function personalEffect(envelope) {
+        const name = envelope.active?.scale.nome;
+        const edits = Object.values(envelope.dayEdits).filter((edit) => edit.status || edit.note).length;
+        return (name ? `A escala em uso será substituída por “${name}”.` : "O arquivo não tem escala em uso; a escala em uso neste aparelho será removida.") +
+            ` Os ajustes e anotações atuais serão substituídos por ${edits} registro(s) do arquivo.`;
     }
 
     function showPreview(envelope, active) {
@@ -98,7 +118,7 @@
         names.textContent = `O arquivo contém: ${scales.slice(0, 8).map((scale) => scale.nome).join(", ")}${scales.length > 8 ? "…" : ""}${scales.length ? "." : " nenhuma escala."}`;
         const effect = activeImportEffect(active, scales, nextReferences, envelope.version);
         const activeEffect = document.createElement("p");
-        activeEffect.textContent = effect.remove
+        activeEffect.textContent = envelope.version === 3 ? personalEffect(envelope) : effect.remove
             ? `A consulta guardada "${active.scale.nome}" também será removida: ${effect.reason}.`
             : effect.start ? `A consulta guardada passará a usar a referência ${effect.start} do backup.` :
                 active ? "A consulta guardada permanecerá neste dispositivo." :
@@ -114,7 +134,7 @@
     }
 
     function currentState(active) {
-        return JSON.stringify([current, currentReferences, active]);
+        return JSON.stringify([current, currentReferences, active, localStorage.getItem(backup.DAY_EDITS_KEY)]);
     }
 
     function requireNewPreview() {
@@ -164,7 +184,7 @@
         try { nextReferences = references.mergeImport(currentReferences, pending.references, pending.scales, pending.version); }
         catch (error) { message(error.message, true); return; }
         const effect = activeImportEffect(active, pending.scales, nextReferences, pending.version);
-        const effectText = effect.remove ? " A consulta guardada vinculada será removida." :
+        const effectText = pending.version === 3 ? ` ${personalEffect(pending)}` : effect.remove ? " A consulta guardada vinculada será removida." :
             effect.start ? ` A consulta guardada passará a usar ${effect.start}.` : " A consulta guardada permanecerá.";
         if (!window.confirm(`Substituir as ${current.length} escala(s) deste navegador pelas ${pending.scales.length} escala(s) do backup v${pending.version}? ${currentReferences.length} referência(s) atuais, ${nextReferences.length} após importar.${effectText} Esta ação não altera a API local.`)) return;
         if (!pending || !refreshCurrent()) return;
@@ -172,39 +192,39 @@
             requireNewPreview();
             return;
         }
-        let previousScales;
-        let previousActive;
-        let previousReferences;
-        let wroteScales = false;
+        const changes = [
+            [backup.STORAGE_KEY, JSON.stringify(pending.scales)],
+            [references.KEY, JSON.stringify(nextReferences)]
+        ];
+        if (pending.version === 3) {
+            changes.push([activeSelection.KEY, pending.active ? JSON.stringify(pending.active) : null],
+                [backup.DAY_EDITS_KEY, JSON.stringify(pending.dayEdits)]);
+        } else if (effect.remove) changes.push([activeSelection.KEY, null]);
+        else if (effect.start) changes.push([activeSelection.KEY, JSON.stringify({ ...active, start: effect.start })]);
+        const applied = [];
+        const write = (key, value) => value === null ? localStorage.removeItem(key) : localStorage.setItem(key, value);
         try {
-            previousScales = localStorage.getItem(backup.STORAGE_KEY);
-            previousActive = localStorage.getItem(activeSelection.KEY);
-            previousReferences = localStorage.getItem(references.KEY);
-            localStorage.setItem(backup.STORAGE_KEY, JSON.stringify(pending.scales));
-            wroteScales = true;
-            localStorage.setItem(references.KEY, JSON.stringify(nextReferences));
-            if (effect.remove) localStorage.removeItem(activeSelection.KEY);
-            else if (effect.start) localStorage.setItem(activeSelection.KEY, JSON.stringify({ ...active, start: effect.start }));
-            clearPreview();
-            fileInput.value = "";
-            refreshCurrent();
-            message(`Backup importado. ${effect.remove ? "A consulta guardada vinculada foi removida; configure-a novamente." : effect.start ? "A referência da consulta guardada foi atualizada." : "A consulta guardada permaneceu."} Abra o simulador, comparador ou relatório para usar as escalas restauradas.`);
-        } catch (error) {
-            if (wroteScales) {
-                try {
-                    if (previousScales === null) localStorage.removeItem(backup.STORAGE_KEY);
-                    else localStorage.setItem(backup.STORAGE_KEY, previousScales);
-                    if (previousReferences === null) localStorage.removeItem(references.KEY);
-                    else localStorage.setItem(references.KEY, previousReferences);
-                    if (previousActive === null) localStorage.removeItem(activeSelection.KEY);
-                    else localStorage.setItem(activeSelection.KEY, previousActive);
-                } catch (rollbackError) {
-                    message(`Falha ao concluir a importação e restaurar os dados anteriores: ${rollbackError.message}. Confira os dados neste dispositivo.`, true);
-                    return;
-                }
+            const snapshot = changes.map(([key]) => [key, localStorage.getItem(key)]);
+            for (const [i, [key, value]] of changes.entries()) {
+                write(key, value);
+                applied.push(snapshot[i]);
             }
-            message(`Nada foi importado: ${error.message}`, true);
+        } catch (error) {
+            let rollbackFailed = false;
+            for (const [key, value] of applied.reverse()) {
+                try { write(key, value); } catch { rollbackFailed = true; }
+            }
+            message(rollbackFailed ? "Falha ao restaurar os dados anteriores. Guarde seu arquivo e confira os dados neste dispositivo."
+                : `Nada foi importado: ${error.message}`, true);
+            return;
         }
+        const restored = pending.version === 3;
+        clearPreview();
+        fileInput.value = "";
+        refreshCurrent();
+        if (typeof window.dispatchEvent === "function") window.dispatchEvent(new Event("escalou:active-saved"));
+        message(restored ? "Backup restaurado, incluindo a escala em uso e os ajustes do arquivo. Abra o calendário para conferir."
+            : "Backup importado. Abra o calendário para conferir as escalas restauradas.");
     }
 
     const menuButton = document.querySelector("#mobileMenuButton");
@@ -215,12 +235,13 @@
         menuButton.setAttribute("aria-label", expanded ? "Fechar menu" : "Abrir menu");
     });
     exportButton.addEventListener("click", () => downloadBackup(false));
+    compatExportButton?.addEventListener("click", () => downloadBackup(false, true));
     widgetExportButton.addEventListener("click", () => downloadBackup(true));
     fileInput.addEventListener("change", prepareImport);
     confirmButton.addEventListener("click", confirmImport);
     window.addEventListener("storage", (event) => {
         if (event.key === null || event.key === backup.STORAGE_KEY ||
-            event.key === activeSelection.KEY || event.key === references.KEY) {
+            event.key === activeSelection.KEY || event.key === references.KEY || event.key === backup.DAY_EDITS_KEY) {
             requireNewPreview();
             refreshCurrent();
         }

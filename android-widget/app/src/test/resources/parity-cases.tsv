@@ -10,3 +10,12 @@ ciclo_horas	2024-02-29	18:00	12	36		2024-03-01T05:59	Trabalhando
 ciclo_horas	2024-02-29	18:00	12	36		2024-03-01T06:00	Folga
 turno_rotativo	2026-10-01	00:00	0	0	Manhã|Tarde|Noite|Folga	2026-09-30T10:00	Folga
 turno_rotativo	2026-10-01	00:00	0	0	Manhã|Tarde|Noite|Folga	2026-10-03T10:00	Noite
+ciclo_dias	2026-12-29	00:00	5	2		2027-01-03T08:00	Folga
+ciclo_dias	2026-12-29	00:00	5	2		2027-01-05T08:00	Trabalhando
+ciclo_dias	2028-02-26	00:00	4	2		2028-03-01T10:00	Folga
+ciclo_horas	2026-12-31	18:00	12	36		2027-01-01T05:59	Trabalhando
+ciclo_horas	2026-12-31	18:00	12	36		2027-01-01T06:00	Folga
+ciclo_horas	2026-12-31	18:00	12	36		2027-01-02T18:00	Trabalhando
+turno_rotativo	2028-02-28	00:00	0	0	Manhã|Manhã|Noite|Folga	2028-02-29T10:00	Manhã
+turno_rotativo	2028-02-28	00:00	0	0	Manhã|Manhã|Noite|Folga	2028-03-01T10:00	Noite
+turno_rotativo	2028-02-28	00:00	0	0	Manhã|Manhã|Noite|Folga	2028-03-02T10:00	Folga

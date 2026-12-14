@@ -1,6 +1,6 @@
 /* Bump this name whenever a cached page or asset changes. Keep each shell complete. */
 const CACHE_PREFIX = "simulador-demo-shell-";
-const CACHE_NAME = `${CACHE_PREFIX}pwa-21-telas`;
+const CACHE_NAME = `${CACHE_PREFIX}pwa-22-backup`;
 const SHELL = [
     "./", "index.html", "simulador.html", "comparador.html", "relatorio.html",
     "dados.html", "mais.html", "modelos.html", "documentacao.html", "sobre.html",

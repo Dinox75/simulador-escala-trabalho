@@ -35,3 +35,18 @@ jobs:
 
       - name: Run tests
         run: pytest
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run Web and Android bridge tests (São Paulo)
+        env:
+          TZ: America/Sao_Paulo
+        run: node --test tests/js/*.test.* android-widget/test/*.test.mjs
+
+      - name: Check shared calendar contract (UTC)
+        env:
+          TZ: UTC
+        run: node --test tests/js/calendar-parity.test.cjs
