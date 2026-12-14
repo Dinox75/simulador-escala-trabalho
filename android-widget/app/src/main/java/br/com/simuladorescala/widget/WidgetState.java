@@ -26,7 +26,7 @@ public final class WidgetState {
         return new AtomicFile(new File(context.getNoBackupFilesDir(), "widget-selection.json"));
     }
 
-    public static ScheduleEngine.Selection read(Context context) throws IOException {
+    private static JSONObject readDocument(Context context) throws IOException {
         AtomicFile atomic = file(context);
         if (!atomic.getBaseFile().exists()
                 && !new File(atomic.getBaseFile().getPath() + ".bak").exists()) return null;
@@ -43,6 +43,25 @@ public final class WidgetState {
             byte[] bytes = output.toByteArray();
             JSONObject root = new JSONObject(new String(bytes, StandardCharsets.UTF_8));
             if (root.getInt("version") != 1) throw new JSONException("Versão desconhecida");
+            return root;
+        } catch (JSONException | RuntimeException error) {
+            throw new IOException("Seleção salva inválida.", error);
+        }
+    }
+
+    static final class Stored {
+        final ScheduleEngine.Selection selection;
+        final boolean adjusted;
+        Stored(ScheduleEngine.Selection selection, boolean adjusted) {
+            this.selection = selection;
+            this.adjusted = adjusted;
+        }
+    }
+
+    static Stored readState(Context context) throws IOException {
+        JSONObject root = readDocument(context);
+        if (root == null) return null;
+        try {
             JSONObject entry = root.getJSONObject("scale");
             String type = entry.getString("tipo");
             String name = entry.getString("nome");
@@ -56,19 +75,29 @@ public final class WidgetState {
                 scale = new ScheduleEngine.Scale(name, type,
                         entry.getInt("trabalho"), entry.getInt("folga"), null);
             }
-            return new ScheduleEngine.Selection(scale,
+            return new Stored(new ScheduleEngine.Selection(scale,
                     LocalDate.parse(root.getString("start_date")),
-                    LocalTime.parse(root.getString("start_time")));
+                    LocalTime.parse(root.getString("start_time"))), root.optBoolean("adjusted", false));
         } catch (JSONException | RuntimeException error) {
             throw new IOException("Seleção salva inválida.", error);
         }
     }
 
+    public static ScheduleEngine.Selection read(Context context) throws IOException {
+        Stored state = readState(context);
+        return state == null ? null : state.selection;
+    }
+
     public static void write(Context context, ScheduleEngine.Selection selection) throws IOException {
+        write(context, selection, false);
+    }
+
+    static void write(Context context, ScheduleEngine.Selection selection, boolean adjusted) throws IOException {
         JSONObject root = new JSONObject();
         JSONObject entry = new JSONObject();
         try {
             root.put("version", 1);
+            root.put("adjusted", adjusted);
             root.put("start_date", selection.startDate.toString());
             root.put("start_time", selection.startTime.toString());
             entry.put("nome", selection.scale.name);

@@ -1,0 +1,15 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_day_root" android:layout_width="0dp" android:layout_weight="1"
+    android:layout_height="wrap_content" android:layout_marginStart="1dp" android:layout_marginEnd="1dp"
+    android:orientation="vertical" android:gravity="center" android:paddingTop="4dp" android:paddingBottom="4dp"
+    android:background="@drawable/widget_day_background" android:importantForAccessibility="yes">
+    <TextView android:id="@+id/widget_day_name" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center" android:maxLines="1" android:textColor="#D6D3EA" android:textSize="9sp"
+        android:importantForAccessibility="no" />
+    <TextView android:id="@+id/widget_day_number" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center" android:maxLines="1" android:textStyle="bold" android:textColor="#FFFFFF" android:textSize="15sp"
+        android:importantForAccessibility="no" />
+    <TextView android:id="@+id/widget_day_status" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center" android:maxLines="1" android:ellipsize="end" android:textSize="9sp"
+        android:importantForAccessibility="no" />
+</LinearLayout>

@@ -1,0 +1,37 @@
+.escala-clara{--scene-tone:#b29cfc;isolation:isolate}
+.scene-backdrop{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.scene-backdrop span{position:absolute;inset:0;display:block;background-size:cover;background-position:66% center;opacity:0;transition:opacity .52s ease}
+.scene-backdrop span.is-visible{opacity:1}
+.scene-backdrop span::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,11,23,.7) 0%,rgba(9,11,23,.78) 56%,var(--bg) 100%),linear-gradient(90deg,var(--bg),transparent 78%)}
+[data-theme="light"] .scene-backdrop span::after{background:linear-gradient(180deg,#f7f4fbe0,#f7f4fbe5 60%,var(--bg)),linear-gradient(90deg,var(--bg),transparent)}
+[data-scene="rotating"]{--scene-pic:url("scale-art/rotating.webp");--scene-tone:#edb9ff}
+[data-scene="admin"]{--scene-pic:url("scale-art/admin.webp");--scene-tone:#ffcd98}
+[data-scene="hours"]{--scene-pic:url("scale-art/hours.webp");--scene-tone:#bfddff}
+[data-scene="alternative"]{--scene-pic:url("scale-art/alternative.webp");--scene-tone:#bbefce}
+[data-scene="options"]{--scene-pic:url("scale-art/options.webp");--scene-tone:#ffc6de}
+.scene-backdrop span{background-image:var(--scene-pic)}
+.scale-picker{min-width:0}
+.escala-clara #modelButtons{position:relative;display:flex;gap:14px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--primary-strong) transparent;scroll-snap-type:x mandatory;overscroll-behavior-inline:contain;align-items:stretch;padding:8px 2px 12px}
+.escala-clara #modelButtons.is-tweening{scroll-snap-type:none}
+.escala-clara #modelButtons .model-button{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:8px;flex:0 0 min(82%,24.5rem);min-width:0;min-height:clamp(185px,25vw,255px);overflow:hidden;padding:clamp(14px,2.5vw,22px);border:1px solid #efe8ff41;border-radius:18px;color:#fff;text-align:left;background:#16152a;scroll-snap-align:start;box-shadow:0 10px 20px #09081a46}
+.escala-clara #modelButtons .model-button::before{position:absolute;content:"";inset:0;z-index:-2;background-image:var(--scene-pic);background-size:cover;background-position:var(--card-focus,center 43%);transition:transform .4s ease}
+.escala-clara #modelButtons .model-button::after{position:absolute;content:"";inset:0;z-index:-1;background:linear-gradient(180deg,#0e102508 0%,#0b0c2230 26%,#090b1cc9 56%,#090b1cfa 100%),linear-gradient(90deg,#090b1c4f,transparent 82%)}
+.escala-clara #modelButtons .model-button:is([data-in-view],:focus-visible,:hover){border-color:var(--scene-tone)}
+.escala-clara #modelButtons .model-button:is(:hover,:focus-visible)::before{transform:scale(1.045)}
+.escala-clara #modelButtons .model-button:focus-visible{outline-offset:-4px}
+.escala-clara #modelButtons .model-button small{color:#f2ebfc;max-width:34ch}
+.escala-clara #modelButtons .model-button strong{font-size:clamp(1.16rem,2.4vw,1.56rem);letter-spacing:-.026em;font-weight:800;line-height:1.12}
+.escala-clara #modelButtons .model-button .card-detail{color:var(--scene-tone);font-size:.875rem;font-weight:700;margin-top:3px}
+.escala-clara #modelButtons .model-button.is-ghost{pointer-events:none}
+.scale-picker-tools{display:flex;align-items:center;justify-content:center;gap:12px;margin:6px 0}
+.scale-picker-tools button{border:1px solid var(--line);background:var(--surface-muted);color:var(--text);border-radius:50%;font:inherit;font-size:1.55rem;line-height:1;min-width:44px;min-height:44px;cursor:pointer}
+.scale-picker-status{font-size:.875rem;color:var(--text);min-width:4rem;text-align:center;font-variant-numeric:tabular-nums}
+.escala-clara .scale-picker-hint{font-size:.875rem;text-align:center;color:var(--muted);margin:5px 0 12px}
+@media(max-width:600px){.scene-backdrop span{background-position:66% top}.escala-clara #modelButtons{gap:10px}.escala-clara #modelButtons .model-button{flex-basis:88%}}
+@media(prefers-reduced-motion:reduce){.scene-backdrop span,.escala-clara #modelButtons .model-button::before{transition:none}.escala-clara #modelButtons .model-button::before{transform:none!important}}
+
+[data-scene="rotating"]{--card-focus:57% 35%}
+[data-scene="admin"]{--card-focus:52% 40%}
+[data-scene="hours"]{--card-focus:52% 31%}
+[data-scene="alternative"]{--card-focus:50% 38%}
+[data-scene="options"]{--card-focus:62% 29%}

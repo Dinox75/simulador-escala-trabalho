@@ -109,3 +109,10 @@ html.motion-disabled .week-sky>i,html.motion-disabled .lia-flight{transition:non
 .install-orbita p{margin:7px 0 0;max-width:56ch;color:#b5b6d0;line-height:1.55}
 .install-orbita .outline{flex:none}
 @media(max-width:600px){.install-orbita{display:grid}.scene-picker button{min-height:36px}.mosaic{height:445px}}
+
+.story-strip.gsap-sliding{scroll-snap-type:none;scroll-behavior:auto}
+[data-esc-reveal]{perspective:650px}
+[data-esc-reveal] .esc-reveal-line{display:block;transform-style:preserve-3d;backface-visibility:hidden}
+.download-magnet{display:inline-grid;max-width:100%;isolation:isolate}
+.download-magnet .download-label{display:inline-block;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.download-magnet a,.download-magnet .download-label,[data-esc-reveal] .esc-reveal-line{transform:none!important;opacity:1!important}}

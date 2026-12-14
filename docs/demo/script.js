@@ -338,9 +338,11 @@ function renderModelButtons() {
     }
 
     const choices = [
-        ["admin", "5x2 administrativo", "Cinco dias de trabalho e dois de folga. Segunda a sexta é apenas um exemplo."],
-        ["hours", "12x36", "Informe a data e a hora reais de início. A situação pode mudar no mesmo dia."],
-        ["alternative", "Alternativa ao 6x1 · 5x2", "Escolha dois dias de folga consecutivos e veja a semana antes de aplicar."]
+        ["rotating", "Meu turno muda", "Ex.: duas manhãs, duas noites, duas folgas."],
+        ["admin", "Trabalho 5 dias e folgo 2", "Ex.: segunda a sexta e descanso no fim de semana."],
+        ["hours", "Faço plantões de 12 horas", "Escala 12×36: 12 horas de trabalho e 36 de descanso."],
+        ["alternative", "Escolho dois dias fixos de folga", "Ex.: folgo toda terça e quarta."],
+        ["options", "Minha escala é diferente", "Ex.: 4 dias de trabalho e 2 de folga ou plantões de outra duração."]
     ];
     elements.modelButtons.innerHTML = choices.map(([flow, title, detail]) => `
         <button class="model-button ${state.guide.flow === flow ? "selected" : ""}" type="button" data-guide-flow="${flow}" aria-pressed="${state.guide.flow === flow}">
@@ -397,7 +399,16 @@ function setGuideStep(step) {
         });
     const progress = $("#guideProgress");
     if (progress) progress.textContent = step === 0 ? "Comece por aqui"
-        : `Etapa ${step} de 3 · ${["", "Escolher", "Informar início", "Conferir e guardar"][step]}`;
+        : `Etapa ${step} de 3 · ${["", "Escolher o tipo", "Montar sua escala", "Conferir e guardar"][step]}`;
+    if (step === 2 && $("#knownDate") && !$("#knownDate").value && $("#startDate").value) {
+        const anchor = state.guide.restoredActive ? state.guide.active?.knownAnchor : null;
+        const anchorValid = anchor && Number.isInteger(anchor.index) && anchor.index >= 0 &&
+            anchor.index < state.simulatorTurns.length && scaleReferences.validStart(TIPO_TURNO_ROTATIVO, anchor.date) &&
+            dateInputValue(addDays(parseDateInput(anchor.date),-anchor.index)) === $("#startDate").value;
+        $("#knownDate").value = anchorValid ? anchor.date : $("#startDate").value;
+        $("#knownPosition").value = String(anchorValid ? anchor.index : 0);
+        syncKnownReference();
+    }
     document.body.classList.toggle("guide-simple", step === 2 && state.guide.flow !== "custom");
     document.body.classList.toggle("guide-first-start", step === 2 && state.guide.firstStart === true && state.guide.flow !== "custom");
 }
@@ -406,8 +417,9 @@ function invalidateSimulatorResult() {
     if (!hasSimulator()) return;
     state.simulatorRevision += 1;
     document.body.dataset.resultReady = "false";
-    elements.resultTitle.textContent = "Informe o início do ciclo";
-    elements.resultDescription.textContent = "A consulta aparecerá depois que você conferir a data real de início.";
+    if ($("#plain-overview")) $("#plain-overview").hidden = true;
+    elements.resultTitle.textContent = "Sua escala vai aparecer aqui";
+    elements.resultDescription.textContent = "Siga os passos para conferir seus dias no calendário.";
     $("#resultMoment").textContent = "";
     $("#resultOrigin").textContent = "";
     $("#resultNextChange").textContent = "";
@@ -435,10 +447,29 @@ function renderAlternativeWeek() {
         cell.textContent = `${day.slice(0, 3)} · ${off ? "Folga" : "Trabalho"}`;
         return cell;
     }));
-    $("#alternativeAnchorHelp").textContent = `Para estas folgas, informe uma ${WEEKDAYS[(offStart + 2) % 7]} em que começaram cinco dias de trabalho. Confirme a data real.`;
+    const firstWork = (offStart + 2) % 7;
+    $("#alternativeAnchorHelp").textContent = `A semana de trabalho começa na ${WEEKDAYS[firstWork]}. Se sua rotina já segue esse padrão, use a data sugerida. Se mudou recentemente, informe a data real.`;
+    const now = new Date(), last = addDays(now,-((now.getDay()-firstWork+7)%7));
+    $("#useFixedDay").dataset.date = dateInputValue(last);
+    $("#useFixedDay").textContent = `Usar ${formatDate(last)} como início`;
 }
 
 function selectGuideFlow(flow, {resume = false} = {}) {
+    if (flow === "options") {
+        $("#advancedControls").open = true;
+        $("#advancedControls summary")?.focus();
+        return;
+    }
+    if (flow === "rotating") {
+        $("#scaleTypeButtons [data-type=turno_rotativo]").click();
+        state.simulatorTurns = [];
+        state.guide.firstStart = true;
+        renderTurnPreview("simulator");
+        setSimulatorFeedback();
+        $("#guideSelectedModel").textContent = "Meu turno muda";
+        $("#guideConfig [data-turn-value]")?.focus();
+        return;
+    }
     const id = flow === "hours" ? "12x36" : "5x2";
     const model = PREDEFINED_MODELS.find((item) => item.id === id);
     if (!model || !["admin", "hours", "alternative"].includes(flow)) return;
@@ -449,7 +480,7 @@ function selectGuideFlow(flow, {resume = false} = {}) {
     state.guide.queryMode = "now";
     applyModelToSimulator(model);
     $("#guideSelectedModel").textContent = flow === "alternative"
-        ? "Alternativa ao 6x1 · 5x2" : flow === "admin" ? "5x2 administrativo" : "12x36";
+        ? "Meus dias fixos de folga" : flow === "admin" ? "5 dias de trabalho, 2 de folga" : "Plantão de 12 horas";
     renderAlternativeWeek();
     renderModelButtons();
     setGuideStep(2);
@@ -460,7 +491,14 @@ const GUIDE_DRAFT_KEY = "guide";
 const guideDraftStart = flow => $(flow === "hours" ? "#startDateTime" : "#startDate");
 
 function saveGuideDraft() {
-    if (!$("#guideDraft").hidden || !["admin", "hours", "alternative"].includes(state.guide.flow)) return;
+    if (!$("#guideDraft").hidden) return;
+    if (state.guide.flow === "custom" && $("#knownDate")) {
+        const turns = normalizeTurns(state.simulatorTurns);
+        if (turns.length || $("#knownDate").value) window.EscalouDrafts?.write(GUIDE_DRAFT_KEY, {flow:"rotating", turns, date:$("#knownDate").value, index:$("#knownPosition").value});
+        else if (window.EscalouDrafts?.read(GUIDE_DRAFT_KEY)?.flow === "rotating") window.EscalouDrafts.clear(GUIDE_DRAFT_KEY);
+        return;
+    }
+    if (!["admin", "hours", "alternative"].includes(state.guide.flow)) return;
     const flow = state.guide.flow;
     const start = guideDraftStart(flow)?.value || "";
     if (!start) {
@@ -477,6 +515,15 @@ function showGuideDraft() {
 function resumeGuideDraft() {
     const draft = window.EscalouDrafts?.read(GUIDE_DRAFT_KEY);
     $("#guideDraft").hidden = true;
+    if (draft?.flow === "rotating" && Array.isArray(draft.turns)) {
+        selectGuideFlow("rotating", {resume: true});
+        state.simulatorTurns = normalizeTurns(draft.turns).slice(0, MAX_SEQUENCE_LENGTH);
+        renderTurnPreview("simulator");
+        $("#knownDate").value = draft.date || "";
+        $("#knownPosition").value = draft.index || "";
+        syncKnownReference();
+        return;
+    }
     if (!draft || !["admin", "hours", "alternative"].includes(draft.flow) ||
             !scaleReferences.validStart(draft.flow === "hours" ? TIPO_CICLO_HORAS : TIPO_CICLO_DIAS, draft.start)) {
         window.EscalouDrafts?.clear(GUIDE_DRAFT_KEY);
@@ -549,7 +596,7 @@ function updateSimulatorHeading() {
     } else if (window.location.hash === "#configurar") {
         $("#workspaceKicker").textContent = "CONFIGURAÇÃO PESSOAL";
         heading.textContent = "Configure sua escala";
-        intro.textContent = "Escolha uma sequência, informe o início real e confira a prévia antes de guardar.";
+        intro.textContent = "Escolha o que mais se parece com seus dias. Depois, confira as datas antes de salvar.";
     } else {
         $("#workspaceKicker").textContent = "CONSULTA PESSOAL";
         heading.textContent = "Minha escala";
@@ -572,6 +619,7 @@ function updateSimulatorScreen() {
 
 function clearActiveSelection() {
     localStorage.removeItem(ACTIVE_SELECTION_KEY);
+    window.dispatchEvent(new Event("escalou:active-saved"));
     state.guide.active = null;
     state.guide.restoredActive = false;
     state.selectedSavedScaleName = null;
@@ -637,7 +685,8 @@ function saveConfirmedSelection() {
             ? { nome: identity.name, tipo: state.selectedType, sequencia_turnos: [...state.simulatorTurns] }
             : { nome: identity.name, tipo: state.selectedType, dias_trabalho: Number($("#workDays").value), dias_folga: Number($("#offDays").value) };
     const record = {
-        version: 1, scale, flow: identity.flow, offStart: state.guide.offStart,
+        version: 1, scale,
+        ...($("#knownDate")?.value ? {knownAnchor: {date: $("#knownDate").value, index: Number($("#knownPosition").value)}} : {}), flow: identity.flow, offStart: state.guide.offStart,
         source: identity.source || null,
         modelId: state.selectedModelId,
         start: state.selectedType === TIPO_CICLO_HORAS ? $("#startDateTime").value : $("#startDate").value
@@ -658,13 +707,16 @@ function saveConfirmedSelection() {
             throw error;
         }
         state.guide.active = record;
+        window.dispatchEvent(new Event("escalou:active-saved"));
         const draft = window.EscalouDrafts?.read(GUIDE_DRAFT_KEY);
-        if (draft?.flow === record.flow && draft.start === record.start &&
-                (record.flow !== "alternative" || draft.offStart === record.offStart) && $("#guideDraft").hidden) {
+        if ($("#guideDraft").hidden && ((draft?.flow === record.flow && draft.start === record.start &&
+                (record.flow !== "alternative" || draft.offStart === record.offStart)) ||
+                (draft?.flow === "rotating" && $("#knownDate") && draft.date === $("#knownDate").value && draft.index === $("#knownPosition").value && turnSequencesAreEqual(draft.turns, state.simulatorTurns)))) {
             window.EscalouDrafts.clear(GUIDE_DRAFT_KEY);
         }
+        if (location.hash === "#configurar") history.replaceState(null, "", location.pathname + "#consultar");
         showActiveSummary();
-        $("#guideSaveFeedback").textContent = "Consulta e referência guardadas neste dispositivo. Ao voltar, você verá a situação atual; consultas históricas não são retomadas. O backup v2 guarda referências confirmadas.";
+        $("#guideSaveFeedback").textContent = "Escala salva neste navegador. Ao voltar, você verá a situação de hoje.";
     } catch (error) {
         $("#guideSaveFeedback").textContent = `Não foi possível guardar neste dispositivo: ${error.message}`;
     }
@@ -690,7 +742,23 @@ function setSimulatorFeedback(message = "", type = "error") {
     feedback.dataset.feedbackType = message ? type : "";
 }
 
+function syncKnownReference() {
+    const date = $("#knownDate"), position = $("#knownPosition");
+    if (!date || !position) return;
+    const day = parseDateInput(date.value);
+    const index = position.value === "" ? -1 : Number(position.value);
+    $("#startDate").value = Number.isFinite(+day) && Number.isInteger(index) && index >= 0 &&
+        index < state.simulatorTurns.length ? dateInputValue(addDays(day, -index)) : "";
+}
+
+function beforeConfirmedReference(spec, day, time = "00:00") {
+    return window.ScaleCalendarCore.beforeStart(spec.confirmedFrom ? {...spec, start:spec.confirmedFrom} : spec, day, time);
+}
+
 function getSimulatorValidationError() {
+    if ($("#knownDate") && !state.simulatorTurns.length) return "Adicione o primeiro dia do seu padrão: Manhã, Tarde, Noite ou Folga.";
+    if ($("#knownDate") && !$("#knownDate").value) return "Em «Data que eu sei», escolha um dia em que você tem certeza do turno ou da folga.";
+    if ($("#knownPosition") && !$("#knownPosition").value) return "Escolha qual posição do padrão corresponde a essa data.";
     const dateField = state.selectedType === TIPO_CICLO_HORAS ? "startDateTime" : "startDate";
     const queryField = state.selectedType === TIPO_CICLO_HORAS ? "queryDateTime" : "queryDate";
     const startValue = $(`#${dateField}`)?.value || "";
@@ -929,8 +997,8 @@ function renderTurnBuilder(target) {
         <div class="turn-builder" data-turn-builder="${target}">
             <div class="turn-builder-title">
                 <div>
-                    <strong>Monte a sequência</strong>
-                    <small>Clique nos botões na ordem real do ciclo ou use o modelo pronto.</small>
+                    <strong>${target === "simulator" ? "1. Monte a ordem dos seus dias" : "Monte a sequência"}</strong>
+                    <small>Cada toque adiciona um dia. Pare quando a sequência voltar ao começo.</small>
                 </div>
             </div>
 
@@ -946,7 +1014,7 @@ function renderTurnBuilder(target) {
             <div class="turn-actions">
                 <button class="tiny-button" type="button" data-turn-action="undo" data-turn-target="${target}">Remover último</button>
                 <button class="tiny-button" type="button" data-turn-action="clear" data-turn-target="${target}">Limpar sequência</button>
-                <button class="tiny-button" type="button" data-turn-action="real24" data-turn-target="${target}">Escala real 24 dias</button>
+                <button class="tiny-button" type="button" data-turn-action="real24" data-turn-target="${target}">Carregar exemplo de 24 dias</button>
             </div>
         </div>
     `;
@@ -960,6 +1028,17 @@ function renderTurnPreview(target) {
         return;
     }
 
+    const pick = target === "simulator" ? $("#knownPosition") : null;
+    if (pick) {
+        const signature = turns.join("|");
+        if (signature !== pick.dataset.pattern) {
+            const existingStart = !pick.dataset.pattern ? $("#startDate").value : "";
+            pick.replaceChildren(new Option("Escolha o dia dentro da sequência",""), ...turns.map((turn,i)=>new Option(`Dia ${i+1} · ${turn}`, String(i))));
+            pick.dataset.pattern = signature;
+            if (existingStart && turns.length) pick.value = "0";
+            syncKnownReference();
+        }
+    }
     if (!turns.length) {
         preview.innerHTML = `<span class="turn-empty">Nenhum turno adicionado ainda.</span>`;
         return;
@@ -969,7 +1048,7 @@ function renderTurnPreview(target) {
         .map((turn, index) => `
             <span class="turn-chip ${getTurnClass(turn)} ${index === 0 ? "is-sequence-start" : ""}">
                 ${index + 1}. ${escapeHtml(turn)}
-                <button type="button" aria-label="Remover ${escapeHtml(turn)}" data-turn-target="${target}" data-turn-remove="${index}">×</button>
+                <button type="button" aria-label="Remover dia ${index + 1}: ${escapeHtml(turn)}" data-turn-target="${target}" data-turn-remove="${index}">×</button>
             </span>
         `)
         .join("");
@@ -1011,21 +1090,19 @@ function renderDynamicFields() {
 
     if (state.selectedType === TIPO_TURNO_ROTATIVO) {
         elements.dynamicFields.innerHTML = `
-            <div class="field-grid">
-                <label>
-                    Quando começou a sequência?
-                    <input id="startDate" type="date" required>
-                </label>
-                <label class="field-advanced field-query">
-                    Consultar situação em qual data?
-                    <input id="queryDate" type="date" value="${setDefaultDateValues()}" required>
-                </label>
-                <label class="field-advanced">
-                    Dias para visualizar
-                    <input id="quantityDays" type="number" min="1" max="${MAX_VISIBLE_DAYS}" value="14" required>
-                </label>
-            </div>
             ${renderTurnBuilder("simulator")}
+            <fieldset class="known-reference">
+             <legend>2. Marque um dia que você conhece</legend>
+             <p id="known-help">Não precisa lembrar quando começou. Use um dia em que você sabe o turno ou a folga.</p>
+             <label for="knownDate">Data que eu sei</label>
+             <input id="knownDate" type="date" aria-describedby="known-help">
+             <label for="knownPosition">Como foi esse dia na sequência?</label>
+             <select id="knownPosition" aria-describedby="known-example"><option value="">Escolha o dia dentro da sequência</option></select>
+             <small id="known-example">Ex.: se fez duas manhãs seguidas e foi a segunda, escolha «Dia 2 · Manhã».</small>
+            </fieldset>
+            <input id="startDate" type="hidden">
+            <input id="queryDate" type="hidden" value="${setDefaultDateValues()}">
+            <details class="plain-advanced"><summary>Mais opções de visualização</summary><label>Dias na lista <input id="quantityDays" type="number" min="1" max="${MAX_VISIBLE_DAYS}" value="14" required></label></details>
         `;
         renderTurnPreview("simulator");
         return;
@@ -1139,7 +1216,7 @@ function getSimulatorSpec() {
     }
     const start = parseDateInput($("#startDate")?.value || "");
     const query = parseDateInput($("#queryDate")?.value || "");
-    if (state.selectedType === TIPO_TURNO_ROTATIVO) return { type: state.selectedType, start, query, turns: normalizeTurns(state.simulatorTurns) };
+    if (state.selectedType === TIPO_TURNO_ROTATIVO) return { type: state.selectedType, start, query, turns: normalizeTurns(state.simulatorTurns), confirmedFrom: $("#knownDate")?.value ? parseDateInput($("#knownDate").value) : start };
     return { type: state.selectedType, start, query, work: Number($("#workDays")?.value || 0), off: Number($("#offDays")?.value || 0) };
 }
 
@@ -1168,7 +1245,7 @@ function renderSelectedPeriods(spec) {
     if (!elements.selectedPeriods) return;
     if (spec.type !== TIPO_CICLO_HORAS) {
         const status = statusForDate(spec, spec.query);
-        elements.selectedPeriods.innerHTML = '<span class="period-chip ' + getTurnClass(status) + '">' + escapeHtml(status) + ' durante o dia</span>';
+        elements.selectedPeriods.innerHTML = '<span class="period-chip ' + getTurnClass(status) + '">' + escapeHtml(status === "Trabalhando" ? "Trabalho" : status) + '</span>';
         return;
     }
     const segments = window.ScaleCalendarCore.cycleHoursSegments(spec.start, spec.query, spec.work, spec.off);
@@ -1195,7 +1272,7 @@ function renderCalendar() {
         if (!date) return '<div class="calendar-empty" aria-hidden="true"></div>';
         const value = dateInputValue(date);
         const status = statusForDate(spec, date);
-        const before = window.ScaleCalendarCore.beforeStart(spec, date, spec.type === TIPO_CICLO_HORAS ? formatTime(spec.query) : "00:00");
+        const before = beforeConfirmedReference(spec, date, spec.type === TIPO_CICLO_HORAS ? formatTime(spec.query) : "00:00");
         const timeLabel = spec.query.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
         const label = (spec.type === TIPO_CICLO_HORAS ? timeLabel + " · " + status : status) +
             (before ? " · anterior ao início, projeção não confirmada" : "");
@@ -1228,7 +1305,7 @@ function renderCalendar() {
     const scope = JSON.stringify([identity.flow, identity.name, type, wallStart, work, off, turns]);
     const legacyScope = JSON.stringify([identity.flow, identity.name, type, +start, work, off, turns]);
     const diagnostic = {
-        edição: "Escalou pessoal · pwa-15",
+        edição: "Escalou pessoal · pwa-17",
         modelo: getTypeName(type),
         referência: wallStart,
         consulta: selectedDate + (type === TIPO_CICLO_HORAS ? " " + formatTime(spec.query) : ""),
@@ -1236,19 +1313,20 @@ function renderCalendar() {
         regra: turns?.join(" → ") || `${work} trabalho / ${off} folga`,
         resultadoBase: statusForDate(spec, spec.query)
     };
-    window.dispatchEvent(new CustomEvent("escalou:calendar-ready", {detail: {scope, legacyScope, month: view === "month", selectedDate, diagnostic}}));
+    window.dispatchEvent(new CustomEvent("escalou:calendar-ready", {detail: {scope, legacyScope, month: view === "month", selectedDate, diagnostic, spec}}));
     updateOrbitalWeek?.();
     if (elements.calendarContext) {
         elements.calendarContext.textContent = spec.type === TIPO_CICLO_HORAS
             ? "Ciclo por horas consultado às " + spec.query.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) + "; o status pode mudar dentro do mesmo dia. Os períodos acima mostram os horários exatos."
-            : "Cada dia parte do início do ciclo em " + formatDate(spec.start) + ". Selecione um dia para consultar o resultado.";
+            : "Toque numa data para ver os detalhes." +
+              (spec.confirmedFrom ? " Antes de " + formatDate(spec.confirmedFrom) + ", os dias são só projeções." : "");
     }
     renderSelectedPeriods(spec);
     animateCalendarDays();
 }
 
 function animateCalendarDays() {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !window.gsap) return;
+    if (state.calendarRange === "month" || window.matchMedia("(prefers-reduced-motion: reduce)").matches || !window.gsap) return;
     const days = $$("#calendarGrid .calendar-day");
     window.gsap.fromTo(days, { opacity: 0, y: 5 }, { opacity: 1, y: 0, duration: 0.18, stagger: 0.008, ease: "power1.out", overwrite: true });
 }
@@ -1327,7 +1405,7 @@ function animateSimulationUpdate() {
 
     const timelineItems = $$("#timelineList .timeline-item").slice(0, 16);
     const cycleSteps = $$("#cycleSequence .cycle-step").slice(0, 24);
-    const calendarDays = $$("#calendarGrid .calendar-day").slice(0, 20);
+    const calendarDays = state.calendarRange === "month" ? [] : $$("#calendarGrid .calendar-day").slice(0, 20);
     const resultCopy = [elements.resultTitle, elements.resultDescription].filter(Boolean);
     const targets = [...resultCopy, ...cycleSteps, ...timelineItems, ...calendarDays];
     if (!targets.length) {
@@ -1349,7 +1427,7 @@ function showResult(title, description, items) {
         return;
     }
 
-    elements.resultTitle.textContent = title;
+    elements.resultTitle.textContent = title.replace(/^(Status|Turno): /u, "").replace(/^Trabalhando$/u, "Trabalho");
     elements.resultDescription.textContent = description;
     state.resultItems = items;
 
@@ -1358,13 +1436,13 @@ function showResult(title, description, items) {
         const empty = $("#calendarEmpty");
         if (empty) empty.hidden = true;
         const spec = getSimulatorSpec();
-        const before = window.ScaleCalendarCore.beforeStart(spec, spec.query,
+        const before = beforeConfirmedReference(spec, spec.query,
             spec.type === TIPO_CICLO_HORAS ? formatTime(spec.query) : "00:00");
-        if (before) elements.resultDescription.textContent += " Esta data é anterior ao início da sequência: o status exibido é apenas uma projeção não confirmada.";
+        if (before) elements.resultDescription.textContent += " Esta data é anterior à referência que você informou: o resultado é só uma projeção.";
         const moment = spec.type === TIPO_CICLO_HORAS ? formatDateTime(spec.query) : formatDate(spec.query);
-        $("#resultMoment").textContent = `${before ? "Antes do início · projeção" : state.guide.queryMode === "now" ? "Consulta atual" : "Consulta escolhida"}: ${moment}`;
+        $("#resultMoment").textContent = `${before ? "Antes da referência · projeção" : state.guide.queryMode === "now" ? "Consulta atual" : "Consulta escolhida"}: ${moment}`;
         const identity = getConfirmedSimulatorIdentity();
-        $("#resultOrigin").textContent = `${identity.name} · ${identity.source === "api" ? "definição da API local; início neste navegador" : identity.source === "local" ? "salva neste navegador" : state.selectedModelId ? "modelo pronto; início neste navegador" : "configuração temporária"}`;
+        $("#resultOrigin").textContent = `${identity.name} · ${identity.source === "api" ? "definição da API local; início neste navegador" : identity.source === "local" ? "salva neste navegador" : state.selectedModelId ? "modelo pronto; início neste navegador" : "ainda não salva"}`;
         const next = before ? null : window.ScaleCalendarCore.nextChange(spec, spec.query);
         $("#resultNextChange").textContent = before
             ? "Antes da referência confirmada: não há próxima mudança confirmada."
@@ -1398,19 +1476,11 @@ function renderGuideReview() {
         $("#reviewDateForm label").textContent = hours ? "Qual data e hora você quer consultar?" : "Qual data você quer consultar?";
     }
     const status = statusForDate(spec, spec.query);
-    const before = window.ScaleCalendarCore.beforeStart(spec, spec.query,
+    const before = beforeConfirmedReference(spec, spec.query,
         spec.type === TIPO_CICLO_HORAS ? formatTime(spec.query) : "00:00");
-    const next = before ? null : window.ScaleCalendarCore.nextChange(spec, spec.query);
-    const position = spec.type === TIPO_CICLO_HORAS
-        ? `Fase ${window.ScaleCalendarCore.cycleHoursPosition(spec.start, spec.query, spec.work, spec.off) < spec.work ? "de trabalho" : "de folga"}`
-        : spec.type === TIPO_TURNO_ROTATIVO
-            ? `Posição ${window.ScaleCalendarCore.rotativePosition(spec.start, spec.query, spec.turns.length) + 1} de ${spec.turns.length}`
-            : `Dia ${window.ScaleCalendarCore.cycleDaysPosition(spec.start, spec.query, spec.work, spec.off) + 1} de ${spec.work + spec.off}`;
-    const name = getConfirmedSimulatorIdentity().name;
-    const start = spec.type === TIPO_CICLO_HORAS ? formatDateTime(spec.start) : formatDate(spec.start);
-    const query = spec.type === TIPO_CICLO_HORAS ? formatDateTime(spec.query) : formatDate(spec.query);
-    const context = state.guide.queryMode === "now" ? "Situação atual" : "Consulta escolhida";
-    summary.textContent = `${name} · início confirmado: ${start}. ${before ? "Consulta anterior ao início: projeção não confirmada" : context} em ${query}: ${status}. ${position}. ${before ? "Não há próxima mudança confirmada antes do início." : next ? `Próxima mudança: ${spec.type === TIPO_CICLO_HORAS ? formatDateTime(next) : formatDate(next)}.` : "Sem mudança na sequência."} Confira os próximos dias e o calendário antes de guardar.`;
+    summary.textContent = before
+        ? "Esta data é anterior à referência que você informou. Use o calendário para conferir dias que você conhece."
+        : "Compare o calendário com dois dias que você já conhece. Se não bater, corrija antes de salvar.";
     const feedback = $("#guideSaveFeedback");
     if (feedback) feedback.textContent = "";
 }
@@ -1741,6 +1811,12 @@ async function simulateSavedScaleByApi(scale, revision) {
 
 async function handleSimulatorSubmit(event) {
     event.preventDefault();
+    const known = $("#knownDate");
+    if (state.guide.firstStart && known?.value && $("#knownPosition").value !== "") {
+        $("#queryDate").value = known.value;
+        state.guide.queryMode = "manual";
+        focusCalendarOn(parseDateInput(known.value));
+    }
 
     if (!validateSimulatorForm()) {
         return;
@@ -3680,6 +3756,13 @@ function configureEvents() {
             panel?.querySelector("button:not([hidden]), input:not([hidden])")?.focus();
         } else $("#guideDraftFeedback").textContent = "Não foi possível descartar neste navegador.";
     });
+    $("#useFixedDay")?.addEventListener("click", (event) => {
+        const start = $("#startDate");
+        start.value = event.currentTarget.dataset.date;
+        start.dispatchEvent(new Event("input",{bubbles:true}));
+        setSimulatorFeedback();
+        start.focus();
+    });
     $("#alternativeOffStart")?.addEventListener("change", () => {
         renderAlternativeWeek();
         invalidateSimulatorResult();
@@ -3688,8 +3771,20 @@ function configureEvents() {
 
     if (elements.simulatorForm) {
         elements.simulatorForm.addEventListener("submit", handleSimulatorSubmit);
-        elements.simulatorForm.addEventListener("click", handleTurnBuilderClick);
+        elements.simulatorForm.addEventListener("click", (event) => {
+            handleTurnBuilderClick(event);
+            if (event.target.closest("[data-turn-target=simulator]")) {
+                saveGuideDraft();
+                if ($("#knownDate") && !(event.target.dataset.turnAction === "real24")) setSimulatorFeedback();
+            }
+        });
         elements.simulatorForm.addEventListener("input", (event) => {
+            if (["knownDate", "knownPosition"].includes(event.target.id)) {
+                syncKnownReference();
+                invalidateSimulatorResult();
+                setSimulatorFeedback();
+                saveGuideDraft();
+            }
             if (event.target.id === "queryDate" || event.target.id === "queryDateTime") {
                 state.guide.queryMode = "manual";
             }
@@ -3778,7 +3873,7 @@ function initSimulatorPage() {
     if (hash === "#minhas-escalas") {
         setGuideStep(0);
     } else if (hash === "#configurar") {
-        if (["admin", "hours", "alternative"].includes(requestedFlow)) selectGuideFlow(requestedFlow);
+        if (["rotating", "admin", "hours", "alternative"].includes(requestedFlow)) selectGuideFlow(requestedFlow);
         else if (requestedFlow === "custom") {
             $("#advancedControls").open = true;
             state.guide.flow = "custom";

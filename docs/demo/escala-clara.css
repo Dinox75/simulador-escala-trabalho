@@ -1,0 +1,47 @@
+.escala-clara [hidden]{display:none!important}
+.escala-clara :is(button,input,select,summary,a):focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.escala-clara #simulatorForm .field-query{display:none}
+.escala-clara #workspaceTitle{font-size:clamp(2.1rem,5vw,3.7rem);letter-spacing:-.055em}
+.escala-clara .workbench{max-width:88rem}
+.escala-clara .model-grid{display:grid;gap:10px}
+.escala-clara .model-button{padding:15px;font-size:1rem;text-align:left;border-radius:14px;min-height:60px}
+.escala-clara .model-button small,.escala-clara .guide-help,.escala-clara .field-help{font-size:.875rem}
+.escala-clara .model-button:first-child{background:var(--primary-soft);border:1px solid var(--primary)}
+.escala-clara .known-reference{display:grid;gap:8px;min-inline-size:0;margin:20px 0 12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface-muted)}
+.escala-clara .known-reference legend{font-size:1rem;font-weight:750;padding-inline:5px}
+.escala-clara .known-reference p,.escala-clara .known-reference small{font-size:.875rem;margin:0 0 3px;color:var(--muted)}
+.escala-clara .known-reference input,.escala-clara .known-reference select{box-sizing:border-box;width:100%;min-width:0;min-height:44px}
+.escala-clara .turn-button,.escala-clara .turn-chip button{min-height:44px}
+.escala-clara .turn-chip button{min-width:33px}
+.escala-clara .plain-advanced{margin-bottom:12px}
+.escala-clara .plain-overview{border:1px solid var(--line);border-radius:22px;padding:clamp(12px,3vw,24px);background:linear-gradient(135deg,var(--primary-soft),var(--surface) 72%);box-shadow:var(--shadow);min-width:0}
+.escala-clara .plain-overview-heading{display:flex;justify-content:space-between;gap:12px;align-items:end;margin-bottom:14px}
+.escala-clara .plain-overview-heading h2{font-size:clamp(1.2rem,3vw,1.75rem);margin:5px 0 0}
+.escala-clara .plain-overview-heading a{font-size:.875rem}
+.escala-clara .plain-quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.escala-clara .plain-quick button{display:grid;align-content:start;gap:4px;min-height:106px;min-width:0;padding:12px;border-radius:14px;border:1px solid var(--line);text-align:left;color:var(--text);background:var(--surface-muted);font:inherit}
+.escala-clara .plain-quick button:disabled{opacity:1;cursor:default}
+.escala-clara .plain-quick button[data-tone=off]{background:var(--off-bg);color:var(--off-ink)}
+.escala-clara .plain-quick button[data-tone=work]{background:var(--work-bg);color:var(--work-ink)}
+.escala-clara .plain-quick small,.escala-clara .plain-quick span{font-size:.875rem;line-height:1.3;overflow-wrap:anywhere}
+.escala-clara .plain-quick strong{font-size:1.08rem;line-height:1.1;word-break:normal}
+.escala-clara #plain-notice{font-size:.875rem;margin:12px 0 0;color:var(--muted)}
+.escala-clara .plain-tech{font-size:.875rem;color:var(--muted)}
+.escala-clara .plain-tech summary,.escala-clara .plain-advanced summary{cursor:pointer;padding:9px 0}
+.escala-clara #calendarHeading,.escala-clara #resultTitle{scroll-margin-top:85px}
+.escala-clara #resultOrigin{font-size:.875rem}
+.escala-clara #guideReview .button{min-height:44px}
+.escala-clara #guideReview .review-date-form{margin-top:18px}
+.escala-clara .calendar-grid[data-view=month] .calendar-day{transform:none!important;transition:border-color .12s,background-color .12s}
+.escala-clara .calendar-grid[data-view=month] .calendar-day[data-near=main]{z-index:auto}
+.escala-clara .calendar-grid[data-view=month] .calendar-day:focus-visible{z-index:1}
+@media(max-width:680px){
+ .escala-clara #plain-overview{margin-block:0 4px}
+ .escala-clara .plain-quick{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .escala-clara .plain-quick button:last-child{grid-column:1/-1;min-height:79px}
+ .escala-clara .calendar-view-buttons{width:100%;justify-content:center;flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){
+ .escala-clara *{scroll-behavior:auto!important}
+ .escala-clara .calendar-day{animation:none!important;transition:none!important}
+}

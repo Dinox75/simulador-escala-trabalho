@@ -46,7 +46,8 @@ $('download-apk').onclick=async()=>{
   if(!r.ok||!r.headers.get('content-type')?.startsWith('application/vnd.android.package-archive'))throw new Error();
   const file=await r.blob();if(file.size===0||file.size>12000000)throw new Error();
   const url=URL.createObjectURL(file);
-  const link=document.createElement('a');link.href=url;link.download='Escalou-Android-Beta-0.5.1.apk';document.body.append(link);link.click();link.remove();
+  const filename=/filename="(Escalou-Android-Beta-[0-9]+\.[0-9]+\.[0-9]+\.apk)"/u.exec(r.headers.get('content-disposition')||'')?.[1];
+  const link=document.createElement('a');link.href=url;link.download=filename||'Escalou-Android-Beta.apk';document.body.append(link);link.click();link.remove();
   setTimeout(()=>URL.revokeObjectURL(url),60000);say('Download iniciado. Abra o arquivo no Android para instalar.');
  }catch{say('Não foi possível baixar agora. Tente novamente ou use o calendário no navegador.')}
  finally{button.disabled=false;busy=false;}

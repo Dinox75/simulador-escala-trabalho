@@ -1,4 +1,9 @@
 <resources>
-    <string name="app_name">Escalas · widget</string>
+    <string name="app_name">Escalou</string>
+    <string name="widget_orbit_title">ESCALOU · ÓRBITA</string>
+    <string name="widget_empty_status">Sem escala</string>
+    <string name="widget_empty_action">Toque para configurar no app</string>
+    <string name="widget_compact_name">Escalou compacto</string>
+    <string name="widget_expanded_name">Escalou ampliado</string>
     <string name="widget_description">Situação da escala agora e próxima mudança</string>
 </resources>

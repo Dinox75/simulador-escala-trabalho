@@ -16,10 +16,11 @@
 <meta name="theme-color" content="#101222">
 <title>Escalou — Sua próxima folga</title>
 <meta name="description" content="Uma demonstração interativa para entender sua escala e encontrar a próxima folga.">
-<link rel="stylesheet" href="assets/orbita/capa.css?v=4bd348e">
+<link rel="stylesheet" href="assets/orbita/capa.css?v=movimento2">
 <link rel="stylesheet" href="android-beta.css">
 <script defer src="demo/calendar-core.js"></script>
-<script type="module" src="assets/orbita/capa.js?v=4bd348e"></script>
+<script type="module" src="assets/orbita/capa.js?v=movimento2"></script>
+<script type="module" src="assets/orbita/acabamento.js?v=movimento2"></script>
 </head>
 <body>
 <a class="skip" href="#demo">Pular para a demonstração</a>
@@ -31,9 +32,9 @@
  <section class="intro shell" aria-labelledby="headline">
   <div class="intro-content">
     <p class="eyebrow"><span></span> ESCALAS DE TRABALHO</p>
-    <h1 id="headline">Quando é minha<br><em>próxima folga?</em></h1>
-    <p class="lede">Veja seus dias de trabalho, seus turnos e suas folgas num só calendário.</p>
-    <div class="cta-row"><a class="solid" href="demo/simulador.html#configurar">Montar minha escala</a><a class="outline" href="#demo" data-example>Testar com exemplo</a><a class="outline" href="#baixar">Baixar para Android</a></div>
+    <h1 id="headline" data-esc-reveal aria-label="Quando é minha próxima folga?">Quando é minha<br><em>próxima folga?</em></h1>
+    <p class="lede">Veja se trabalha hoje e quando folga de novo. Monte sua escala mesmo sem saber o nome dela.</p>
+    <div class="cta-row"><a class="solid" href="demo/simulador.html#configurar">Montar minha escala</a><a class="outline" href="#demo" data-example>Testar com exemplo</a><span class="download-magnet"><a class="outline" href="#baixar"><span class="download-label">Baixar para Android</span></a></span></div>
   </div>
   <div class="chapter" aria-hidden="true"><span class="index">01 / 02</span><span>Da escala<br>à próxima folga</span><svg viewBox="0 0 36 34"><path d="M18 4v23m-8-8 8 8 8-8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></div>
  </section>
@@ -101,20 +102,20 @@
  </section>
  <section class="shell project" id="projeto" aria-labelledby="project-title">
   <div class="project-intro">
-    <div><p class="eyebrow"><span></span> POR QUE O ESCALOU EXISTE</p><h2 id="project-title">Da regra da escala<br>ao dia que importa.</h2></div>
-    <p>Quando a escala gira, nem sempre dá pra saber a próxima folga de cabeça. Você informa o começo do ciclo e o Escalou organiza a sequência em datas consultáveis. Dá pra planejar um compromisso, conferir um plantão ou comparar dois períodos sem refazer a conta.</p>
+    <div><p class="eyebrow"><span></span> POR QUE O ESCALOU EXISTE</p><h2 id="project-title" data-esc-reveal aria-label="Da regra da escala ao dia que importa.">Da regra da escala<br>ao dia que importa.</h2></div>
+    <p>Você informa como seus dias se repetem e o Escalou coloca tudo no calendário. Se o turno muda, basta um dia em que você sabe se trabalhou de manhã, à tarde, à noite ou se estava de folga.</p>
   </div>
   <div class="story-heading"><div><h3>O que dá pra montar</h3><p>Gira sozinho. Você também pode pausar, deslizar ou usar as setas.</p></div><div class="story-controls" aria-label="Navegar pelos modelos" hidden><button id="story-play" type="button" aria-controls="story-strip">Pausar</button><button id="story-prev" type="button" aria-label="Modelo anterior" aria-controls="story-strip">‹</button><button id="story-next" type="button" aria-label="Próximo modelo" aria-controls="story-strip">›</button></div></div>
   <div id="story-strip" class="story-strip" tabindex="0" role="region" aria-label="Modelos e formas de consultar">
     <article class="story-card" data-tone="mint"><span class="story-symbol">5×2</span><h4>Dias fixos ou em ciclo</h4><p>Informe o primeiro dia de trabalho. O calendário repete cinco dias de trabalho e dois de folga a partir dali.</p><a href="#demo" data-try="5x2">Testar o 5×2</a></article>
     <article class="story-card" data-tone="blue"><span class="story-symbol">12×36</span><h4>Plantão contado por horas</h4><p>Informe o dia e a hora em que o primeiro plantão começa. Um mesmo dia pode ter horas de trabalho e de descanso.</p><a href="#demo" data-try="12x36">Testar o 12×36</a></article>
-    <article class="story-card" data-tone="plum"><span class="story-symbol story-cycle"><i>M</i><i>T</i><i>N</i></span><h4>Turnos rotativos</h4><p>Organize manhã, tarde, noite e folga na ordem em que se repetem. O primeiro item da sequência vale para a data inicial.</p><a href="demo/simulador.html#consultar">Abrir o simulador</a></article>
-    <article class="story-card" data-tone="night"><span class="story-symbol">3 · 7 · 31</span><h4>Consulte no seu ritmo</h4><p>Abra 3 dias para ver o que vem logo, 7 dias para planejar a semana ou o mês inteiro para enxergar o padrão.</p><a href="demo/simulador.html#consultar">Ver as três visualizações</a></article>
+    <article class="story-card" data-tone="plum"><span class="story-symbol story-cycle"><i>M</i><i>T</i><i>N</i></span><h4>Turnos rotativos</h4><p>Monte a ordem dos dias e confirme uma data que você conhece. Não precisa lembrar quando a escala começou.</p><a href="demo/simulador.html?flow=rotating#configurar">Montar meus turnos</a></article>
+    <article class="story-card" data-tone="night"><span class="story-symbol">3 · 7 · 31</span><h4>Consulte no seu ritmo</h4><p>Abra 3 dias para ver o que vem logo, semana para ver de segunda a domingo ou o mês inteiro para enxergar o padrão.</p><a href="demo/simulador.html#consultar">Ver as três visualizações</a></article>
   </div>
   <p class="project-note">A escala fica no seu navegador. O Escalou ajuda na consulta pessoal; não substitui a escala oficial da empresa.</p>
  </section>
  <section class="outro shell">
-  <div><p class="eyebrow"><span></span> SUA VEZ</p><h2>E na sua escala?</h2><p>A semana acima é um exemplo. No simulador você usa sua data de início e o seu ciclo.</p></div>
+  <div><p class="eyebrow"><span></span> SUA VEZ</p><h2 data-esc-reveal aria-label="E na sua escala?">E na sua escala?</h2><p>A semana acima é um exemplo. Depois de montar a sua, confira dois dias conhecidos antes de salvar.</p></div>
   <a class="solid" href="demo/simulador.html#configurar">Montar minha escala</a>
  </section>
  <section class="shell install-orbita android-download" id="baixar" aria-labelledby="install-title">
@@ -124,7 +125,7 @@
     <p>Consulte a escala no app e veja os próximos dias no widget da tela inicial. Android 8 ou superior.</p>
     <p>O APK é liberado só para inscritos aprovados. Confirme o mesmo e-mail que usou no formulário.</p>
     <div class="android-download-actions">
-      <a class="solid" href="beta/?destino=android">Já fui aprovado: baixar APK</a>
+      <span class="download-magnet"><a class="solid" href="beta/?destino=android"><span class="download-label">Já fui aprovado: baixar APK</span></a></span>
       <a class="outline" href="https://forms.gle/9SLvnR3XTsrxPg4VA">Ainda não fui aprovado: abrir formulário</a>
     </div>
     <p class="android-download-note">Se você já se inscreveu, espere o convite. A instalação é fora da Play Store e o Android pode verificar o arquivo.</p>
@@ -132,6 +133,6 @@
   </div>
  </section>
 </main>
-<footer class="shell foot"><span>Escalou. <b>·</b> Projeto independente</span><nav aria-label="Informações do Escalou"><a href="demo/sobre.html">Sobre</a><a href="demo/privacidade.html">Privacidade</a><a href="demo/termos.html">Termos</a><a href="demo/dados.html">Backup</a><a href="demo/documentacao.html">Documentação</a></nav></footer>
+<footer class="shell foot"><span>Escalou. <b>·</b> Projeto independente</span><nav aria-label="Informações do Escalou"><a href="demo/sobre.html">Sobre</a><a href="demo/privacidade.html">Privacidade</a><a href="demo/termos.html">Termos</a><a href="demo/dados.html">Backup</a><a href="demo/documentacao.html">Documentação</a><a href="demo/credits/fotos.html">Créditos das fotos</a></nav></footer>
 </body>
 </html>

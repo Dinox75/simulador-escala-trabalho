@@ -1,0 +1,6 @@
+{
+  "appId": "br.com.simuladorescala.widget",
+  "appName": "Escalou",
+  "server": { "hostname": "localhost", "androidScheme": "https", "appStartPath": "/demo/simulador.html" },
+  "android": { "webContentsDebuggingEnabled": false, "allowMixedContent": false, "adjustMarginsForEdgeToEdge": "auto" }
+}

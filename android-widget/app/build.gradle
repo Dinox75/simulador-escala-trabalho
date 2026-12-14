@@ -4,15 +4,34 @@ plugins {
 
 android {
     namespace "br.com.simuladorescala.widget"
-    compileSdk 35
+    compileSdk 36
 
     defaultConfig {
         applicationId "br.com.simuladorescala.widget"
         minSdk 26
-        targetSdk 35
-        versionCode 1
-        versionName "0.1-prototype"
+        targetSdk 36
+        versionCode 7
+        versionName "0.6.0-beta"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    // O caminho da chave nunca faz parte do repositório.
+    def betaKey = providers.environmentVariable("ESCALOU_TEST_KEYSTORE").orNull
+    if (betaKey) signingConfigs.debug.storeFile = file(betaKey)
+
+    buildTypes {
+        debug { applicationIdSuffix ".beta" }
+        // Convites fechados: desativa depuração, mas preserva o ID e assinatura
+        // de teste já instalada. A edição da Play Store continua separada.
+        beta {
+            initWith debug
+            applicationIdSuffix ".beta"
+            debuggable false
+            jniDebuggable false
+            // Exige a chave da beta existente para emitir atualizações com a mesma identidade.
+            signingConfig betaKey ? signingConfigs.debug : null
+            matchingFallbacks = ["debug", "release"]
+        }
     }
 
     compileOptions {
@@ -22,6 +41,43 @@ android {
 }
 
 dependencies {
+    implementation project(":capacitor-android")
+    implementation "androidx.appcompat:appcompat:1.7.0"
+    releaseImplementation "com.google.android.play:app-update:2.1.0"
     testImplementation "junit:junit:4.13.2"
     testImplementation "org.robolectric:robolectric:4.13"
 }
+
+// Bundle the same web UI; attach the native bridge only to the Android copy.
+def preparedAssets = layout.buildDirectory.dir("generated/escalouAssets")
+tasks.register("prepareEscalouAssets", Sync) {
+    inputs.property("layoutRevision", 3)
+    into(preparedAssets)
+    from(rootProject.file("../docs")) {
+        into("public")
+        include("index.html", "assets/**", "demo/**")
+        filesMatching("index.html") {
+            filter { line -> line.replace('href="beta/?destino=android"', 'href="https://dinox75.github.io/simulador-escala-trabalho/beta/?destino=android"') }
+        }
+        filesMatching("demo/*.html") {
+            filter { line -> line.contains('src="pwa.js"') ? "" : line }
+        }
+        filesMatching(["demo/simulador.html", "demo/dados.html"]) {
+            filter { line -> line == "</head>" ?
+                '<script type="module" src="android-widget-bridge.mjs"></script></head>' : line }
+        }
+        filesMatching("demo/simulador.html") {
+            filter { line -> line == "</body>" ?
+                '<p id="widget-sync-feedback" role="status"></p></body>' : line }
+        }
+    }
+    from(rootProject.file("web/widget-bridge.mjs")) {
+        into("public/demo")
+        rename { "android-widget-bridge.mjs" }
+    }
+}
+android.testOptions.unitTests.includeAndroidResources = true
+// The website beta does not use Google Play updates.
+android.sourceSets.beta.java.srcDir("src/debug/java")
+android.sourceSets.main.assets.srcDir(preparedAssets)
+tasks.named("preBuild").configure { dependsOn("prepareEscalouAssets") }

@@ -1,0 +1,6 @@
+<resources>
+    <string name="play_update_title">Atualização do Escalou disponível</string>
+    <string name="play_update_body">A Google Play baixa e instala a atualização, e o app pode reabrir ao concluir. Se estiver editando uma escala, escolha Agora não para salvar antes.</string>
+    <string name="play_update_later">Agora não</string>
+    <string name="play_update_now">Atualizar pela Google Play</string>
+</resources>

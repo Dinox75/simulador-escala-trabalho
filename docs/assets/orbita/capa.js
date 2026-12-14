@@ -80,7 +80,7 @@ const modes=new Set(['system','on','off']);
 let mode='system',loadMotion,motionSession,nearby=false;
 try{const saved=localStorage.getItem(motionKey);if(modes.has(saved))mode=saved}catch{}
 choice.value=mode;settings.hidden=false;
-const allowZoom=()=>mode==='on'||(mode==='system'&&motion.matches);
+const allowZoom=()=>mode!=='off'&&motion.matches;
 function setMotionStatus(message){
  motionStatus.hidden=!message;motionStatus.textContent=message||'';
 }
@@ -107,11 +107,15 @@ choice.addEventListener('change',()=>{
  syncMotion();
 });
 motion.addEventListener('change',syncMotion);
+let enginePromise;
 async function loadEngine(){
- await loadScript('../../demo/vendor/gsap.min.js');
- await Promise.all([loadScript('../../demo/vendor/ScrollTrigger.min.js'),loadScript('../../demo/vendor/Flip.min.js')]);
- return true;
+ if(!enginePromise) enginePromise=(async()=>{
+  if(!window.gsap) await loadScript('../../demo/vendor/gsap.min.js');
+  await Promise.all([loadScript('../../demo/vendor/ScrollTrigger.min.js'),loadScript('../../demo/vendor/Flip.min.js')]);
+ })().catch(error=>{enginePromise=null;throw error});
+ return enginePromise;
 }
+export {loadEngine};
 function configureMotion(){
  const {gsap,ScrollTrigger,Flip}=window;
  gsap.registerPlugin(ScrollTrigger,Flip);
@@ -190,7 +194,12 @@ function stepStory(direction){
  const width=cards[1].offsetLeft-cards[0].offsetLeft,loop=cycleWidth();
  if(!width||!loop)return;
  if(direction<0&&strip.scrollLeft<2)strip.scrollLeft=loop;
- strip.scrollBy({left:direction*width,behavior:canAuto()?'smooth':'instant'});
+ const target=Math.max(0,Math.min(strip.scrollWidth-strip.clientWidth,strip.scrollLeft+direction*width));
+ if(canAuto()&&window.gsap){
+  strip.classList.add('gsap-sliding');
+  const finish=()=>strip.classList.remove('gsap-sliding');
+  gsap.to(strip,{scrollLeft:target,duration:.52,ease:'power2.inOut',overwrite:true,onComplete:finish,onInterrupt:finish});
+ }else strip.scrollBy({left:direction*width,behavior:canAuto()?'smooth':'instant'});
 }
 play.addEventListener('click',()=>{stopped=!stopped;updatePlay();scheduleStory()});
 previous.addEventListener('click',()=>{stepStory(-1);scheduleStory()});
@@ -205,7 +214,7 @@ strip.addEventListener('scroll',()=>{
 },{passive:true});
 strip.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse'){over=true;scheduleStory()}});
 strip.addEventListener('pointerleave',()=>{over=false;scheduleStory()});
-strip.addEventListener('pointerdown',()=>{swiping=true;scheduleStory()},{passive:true});
+strip.addEventListener('pointerdown',()=>{window.gsap?.killTweensOf(strip);swiping=true;scheduleStory()},{passive:true});
 for(const type of ['pointerup','pointercancel'])window.addEventListener(type,()=>{if(swiping){swiping=false;scheduleStory()}},{passive:true});
 strip.addEventListener('focusin',scheduleStory);strip.addEventListener('focusout',()=>setTimeout(scheduleStory,0));
 document.addEventListener('visibilitychange',scheduleStory);
