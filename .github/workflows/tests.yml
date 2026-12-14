@@ -37,7 +37,8 @@ jobs:
       - name: Run tests
         run: pytest
   web:
-    runs-on: ubuntu-latest
+    # Playwright 1.51 needs a supported Ubuntu image for Chromium.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
