@@ -1,6 +1,6 @@
 /* Bump this name whenever a cached page or asset changes. Keep each shell complete. */
 const CACHE_PREFIX = "simulador-demo-shell-";
-const CACHE_NAME = `${CACHE_PREFIX}pwa-17`;
+const CACHE_NAME = `${CACHE_PREFIX}pwa-18`;
 const SHELL = [
     "./", "index.html", "simulador.html", "comparador.html", "relatorio.html",
     "dados.html", "mais.html", "modelos.html", "documentacao.html", "sobre.html",
@@ -13,11 +13,13 @@ const SHELL = [
     "icons/icon-maskable-v2-192.png", "icons/icon-maskable-v2-512.png",
     "icons/icon-v5-192.png", "icons/icon-v5-512.png",
     "icons/icon-maskable-v5-192.png", "icons/icon-maskable-v5-512.png",
-    "vendor/lucide-0.468.0.min.js", "vendor/gsap.min.js",
+    "vendor/lucide-0.468.0.min.js", "vendor/gsap.min.js", "vendor/SplitText.min.js",
     "calendar-orbita.css", "ajuda.html", "ajuda.css", "ajuda.mjs", "ajuda-core.mjs",
-    "ajuda-media/modelos.webp", "ajuda-media/consulta.webp", "interruption-drafts.js", "day-actions.mjs", "day-store.mjs", "more-motion.css", "more-motion.mjs", "escala-clara.css", "escala-clara.mjs", "escala-clara-core.mjs", "scale-scenes.css", "scale-scenes.mjs", "credits/fotos.html", "scale-art/rotating.webp", "scale-art/admin.webp", "scale-art/hours.webp", "scale-art/alternative.webp", "scale-art/options.webp"
+    "ajuda-media/modelos.webp", "ajuda-media/consulta.webp", "interruption-drafts.js", "day-actions.mjs", "day-store.mjs", "more-motion.css", "more-motion.mjs", "escala-clara.css", "escala-clara.mjs", "escala-clara-core.mjs", "scale-scenes.css", "scale-scenes.mjs", "credits/fotos.html"
 ];
+const OPTIONAL_ART = ["scale-art/rotating.webp", "scale-art/admin.webp", "scale-art/hours.webp", "scale-art/alternative.webp", "scale-art/options.webp"];
 const shellUrls = new Set(SHELL.map((file) => new URL(file, self.registration.scope).href));
+const optionalUrls = new Set(OPTIONAL_ART.map((file) => new URL(file, self.registration.scope).href));
 
 self.addEventListener("install", (event) => {
     event.waitUntil((async () => {
@@ -54,9 +56,16 @@ self.addEventListener("fetch", (event) => {
     const url = new URL(request.url);
     if (url.origin !== self.location.origin) return;
     const canonical = new URL(url.pathname, self.location.origin).href;
-    if (!shellUrls.has(canonical)) return;
+    const optional = optionalUrls.has(canonical);
+    if (!optional && !shellUrls.has(canonical)) return;
     event.respondWith(caches.open(CACHE_NAME).then(async (cache) => {
         const cached = await cache.match(canonical);
-        return cached || fetch(request);
+        if (cached) return cached;
+        const response = await fetch(request);
+        if (optional && response.ok) {
+            // Uma foto ausente ou uma falha no cache não invalida a instalação offline principal.
+            try { await cache.put(canonical, response.clone()); } catch { /* sem espaço */ }
+        }
+        return response;
     }));
 });

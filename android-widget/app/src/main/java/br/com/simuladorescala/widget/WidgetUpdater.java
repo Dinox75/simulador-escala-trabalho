@@ -26,24 +26,23 @@ public final class WidgetUpdater {
     public static void refresh(Context context) {
         ScheduleEngine.Selection selection = null;
         boolean invalid = false;
-        boolean adjusted = false;
+        WidgetState.Stored stored = null;
         try {
-            WidgetState.Stored stored = WidgetState.readState(context);
+            stored = WidgetState.readState(context);
             if (stored != null) {
                 selection = stored.selection;
-                adjusted = stored.adjusted;
             }
         } catch (IOException error) {
             invalid = true;
         }
         LocalDateTime now = LocalDateTime.now();
-        ScheduleEngine.Snapshot snapshot = selection == null || adjusted
+        ScheduleEngine.Snapshot snapshot = selection == null
                 ? null : ScheduleEngine.snapshot(selection, now);
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
         int widgetCount = updateProvider(context, manager, CompactWidget.class, R.layout.widget_compact,
-                selection, snapshot, now, invalid, adjusted);
+                selection, snapshot, now, invalid, stored);
         widgetCount += updateProvider(context, manager, ExpandedWidget.class, R.layout.widget_expanded,
-                selection, snapshot, now, invalid, adjusted);
+                selection, snapshot, now, invalid, stored);
         LocalDateTime next = snapshot == null ? null : snapshot.nextChange;
         if (snapshot != null && now.isBefore(WidgetPresentation.anchor(selection))) {
             next = WidgetPresentation.anchor(selection);
@@ -55,11 +54,12 @@ public final class WidgetUpdater {
                                        Class<?> provider, int layout,
                                        ScheduleEngine.Selection selection,
                                        ScheduleEngine.Snapshot snapshot,
-                                       LocalDateTime now, boolean invalid, boolean adjusted) {
+                                       LocalDateTime now, boolean invalid, WidgetState.Stored stored) {
         int[] ids = manager.getAppWidgetIds(new ComponentName(context, provider));
         int horizon = layout == R.layout.widget_expanded ? 7 : 3;
+        boolean adjusted = stored != null && stored.affectsForecast(now.toLocalDate(), horizon);
         for (int id : ids) {
-            RemoteViews views = makeViews(context, layout, selection, snapshot, now, invalid, adjusted, horizon);
+            RemoteViews views = makeViews(context, layout, selection, adjusted ? null : snapshot, now, invalid, adjusted, horizon);
             manager.updateAppWidget(id, views);
         }
         return ids.length;
@@ -92,7 +92,7 @@ public final class WidgetUpdater {
             views.setTextViewText(R.id.widget_status,
                     adjusted ? "Há ajustes manuais" : invalid ? "Dados inválidos" : "Sem escala");
             views.setTextViewText(R.id.widget_next,
-                    adjusted ? "Confira os dias alterados no app" : "Toque para configurar no app");
+                    adjusted ? "Confira os próximos dias no app" : "Toque para configurar no app");
             views.setViewVisibility(R.id.widget_days, View.GONE);
             views.setViewVisibility(R.id.widget_range, View.GONE);
             return views;

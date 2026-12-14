@@ -26,9 +26,10 @@ function harness() {
         setItem:(key,value) => items.set(key,value),
         removeItem:key => items.delete(key)
     };
-    const window = {addEventListener:(name,fn)=>hooks.set(name,fn), confirm:()=>true};
+    const dispatched = [];
+    const window = {addEventListener:(name,fn)=>hooks.set(name,fn), dispatchEvent:(event)=>dispatched.push(event.type), confirm:()=>true};
     const document = {querySelector:get, createElement:element};
-    const context = createContext({window, document, TextDecoder, TextEncoder, localStorage});
+    const context = createContext({window, document, TextDecoder, TextEncoder, localStorage, Event});
     const scripts = ["reference-core", "active-selection", "backup-core", "dados"];
     for (const script of scripts) {
         if (script === "dados") items.set(window.ScaleBackup.STORAGE_KEY, JSON.stringify([scale("Atual")]));
@@ -38,7 +39,7 @@ function harness() {
     }
     let noStorageWrite = () => assert.deepEqual([...items.values()], [JSON.stringify([scale("Atual")])]);
     return {
-        get, hooks, window, items, localStorage, noStorageWrite,
+        get, hooks, window, items, localStorage, noStorageWrite, dispatched,
         select(value) { const input = get("#importFile"); input.files = value ? [value] : []; return input.change(); }
     };
 }
@@ -110,4 +111,97 @@ test("if a storage write fails after confirmation, restores the saved scale", as
     h.get("#confirmImport").click();
     h.noStorageWrite();
     assert.match(h.get("#dataFeedback").textContent, /Nada foi importado/);
+});
+
+const active = {
+    version: 1, flow: "custom", source: null, modelId: null, offStart: 6, start: "2026-12-11",
+    scale: {nome:"Minha sequência", tipo:"turno_rotativo", sequencia_turnos:["Manhã","Noite","Folga"]},
+    knownAnchor: {date:"2026-12-12",index:1}
+};
+const editKey = JSON.stringify([
+    JSON.stringify(["custom","Minha sequência","turno_rotativo","2026-12-11",null,null,["Manhã","Noite","Folga"]]),
+    "2026-12-13"
+]);
+const edits = {[editKey]:{status:"morning",note:"Troca confirmada"}};
+function jsonFile(text) {
+    const bytes = new TextEncoder().encode(text);
+    return {name:"escalou-backup-v3.json",size:bytes.length,arrayBuffer:async()=>bytes.buffer};
+}
+
+test("v3 transfere a escala em uso, posição no ciclo e ajustes mesmo sem cadastros", async () => {
+    const old = harness();
+    const {ScaleBackup: backup, ScaleActiveSelection: activeKey} = old.window;
+    old.items.delete(backup.STORAGE_KEY);
+    old.items.set(activeKey.KEY, JSON.stringify(active));
+    old.items.set(backup.DAY_EDITS_KEY, JSON.stringify(edits));
+
+    const fresh = harness();
+    fresh.items.clear();
+    await fresh.select(jsonFile(backup.createPersonalBackup(old.localStorage)));
+    assert.equal(fresh.items.size, 0);
+    assert.match(fresh.get("#importPreview").children.at(-1).textContent, /Minha sequência.*1 registro/);
+    fresh.get("#confirmImport").click();
+    assert.deepEqual(JSON.parse(fresh.items.get(activeKey.KEY)),active);
+    assert.deepEqual(JSON.parse(fresh.items.get(backup.DAY_EDITS_KEY)),edits);
+    assert.deepEqual(JSON.parse(fresh.items.get(backup.STORAGE_KEY)),[]);
+    assert.deepEqual(fresh.dispatched,["escalou:active-saved"]);
+});
+
+test("v3 recusa posição de referência falsa e ajuste malformado antes de gravar", async () => {
+    const h = harness();
+    const value = {format:"simulador-escalas-backup",version:3,scales:[],references:[],active,dayEdits:edits};
+    for (const candidate of [
+        {...value, active:{...active,knownAnchor:{date:"2026-12-15",index:1}}},
+        {...value, dayEdits:{[editKey]:{status:"invalid",note:""}}},
+        {...value, dayEdits:'not an object'},
+        {...value, active:undefined}
+    ]) {
+        await h.select(jsonFile(JSON.stringify(candidate)));
+        assert.equal(h.get("#confirmImport").disabled,true);
+        h.noStorageWrite();
+    }
+});
+
+test("v3 restaura escala em uso e dados anteriores se gravar ajustes falhar", async () => {
+    const h = harness();
+    const {ScaleBackup: backup, ScaleActiveSelection: activeKey} = h.window;
+    h.items.set(activeKey.KEY, JSON.stringify(active));
+    h.items.set(backup.DAY_EDITS_KEY, JSON.stringify(edits));
+    const snapshot = new Map(h.items);
+    await h.select(jsonFile(JSON.stringify({format:"simulador-escalas-backup",version:3,
+        scales:[],references:[],active:null,dayEdits:{}})));
+    const set = h.localStorage.setItem;
+    h.localStorage.setItem = (key, value) => {
+        if (key === backup.DAY_EDITS_KEY) throw new Error("armazenamento cheio");
+        return set(key, value);
+    };
+    h.get("#confirmImport").click();
+    assert.deepEqual(h.items,snapshot);
+    assert.match(h.get("#dataFeedback").textContent,/Nada foi importado/);
+    assert.deepEqual(h.dispatched,[]);
+});
+
+test("v2 continua aceito e não substitui ajustes nem a escala pessoal em uso", async () => {
+    const h = harness();
+    const {ScaleBackup: backup, ScaleActiveSelection: activeKey} = h.window;
+    h.items.set(activeKey.KEY, JSON.stringify(active));
+    h.items.set(backup.DAY_EDITS_KEY, JSON.stringify(edits));
+    await h.select(jsonFile(JSON.stringify({format:"simulador-escalas-backup",version:2,scales:[],references:[]})));
+    h.get("#confirmImport").click();
+    assert.deepEqual(JSON.parse(h.items.get(activeKey.KEY)),active);
+    assert.deepEqual(JSON.parse(h.items.get(backup.DAY_EDITS_KEY)),edits);
+});
+
+test("v3 exporta ajustes da chave antiga da escala ativa com referência portátil", () => {
+    const h = harness();
+    const {ScaleBackup: backup, ScaleActiveSelection: activeKey} = h.window;
+    const [scope,date] = JSON.parse(editKey);
+    const oldScope = JSON.parse(scope);
+    oldScope[3] = +new Date(active.start + "T00:00");
+    const old = {[JSON.stringify([JSON.stringify(oldScope),date])]:edits[editKey]};
+    h.items.set(activeKey.KEY, JSON.stringify(active));
+    h.items.set(backup.DAY_EDITS_KEY, JSON.stringify(old));
+    const data = JSON.parse(backup.createPersonalBackup(h.localStorage));
+    assert.deepEqual(data.dayEdits,edits);
+    assert.deepEqual(JSON.parse(h.items.get(backup.DAY_EDITS_KEY)),old);
 });

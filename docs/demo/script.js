@@ -1305,7 +1305,7 @@ function renderCalendar() {
     const scope = JSON.stringify([identity.flow, identity.name, type, wallStart, work, off, turns]);
     const legacyScope = JSON.stringify([identity.flow, identity.name, type, +start, work, off, turns]);
     const diagnostic = {
-        edição: "Escalou pessoal · pwa-17",
+        edição: "Escalou pessoal · pwa-18",
         modelo: getTypeName(type),
         referência: wallStart,
         consulta: selectedDate + (type === TIPO_CICLO_HORAS ? " " + formatTime(spec.query) : ""),

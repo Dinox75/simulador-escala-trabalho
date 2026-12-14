@@ -42,22 +42,24 @@
         <span class="mono-kicker">ARMAZENAMENTO LOCAL</span>
         <h1>Dados neste dispositivo</h1>
         <p>As escalas salvas <strong>neste navegador</strong> ficam neste dispositivo. Elas não são sincronizadas. Limpar os dados do navegador ou desinstalar a PWA pode apagá-las; guarde um backup antes.</p>
-        <p>O backup v2 guarda as escalas deste navegador e as referências de início confirmadas neste dispositivo, inclusive as usadas com modelos e escalas da API local. Cada referência leva nome, tipo e parâmetros para ser associada à configuração certa; o arquivo não copia o catálogo completo da API nem a consulta ativa. Ao importar, mostramos o efeito sobre as referências e a consulta guardada antes de substituir. Backups v1 continuam aceitos; se uma escala antiga não tiver referência, será preciso informá-la uma vez.</p>
-        <p>O <strong>protótipo de widget Android</strong> ainda lê o formato v1. Use o botão de exportação compatível e informe a mesma data de início manualmente no Android. Ele não acessa automaticamente os dados do Chrome.</p>
+        <p>O backup completo guarda sua escala em uso, as escalas cadastradas, as datas de referência e seus ajustes e anotações. Você pode restaurá-lo em outro aparelho. Arquivos antigos v1 e v2 continuam aceitos, mas não trazem todos esses dados.</p>
         <p>Leia a <a class="text-link" href="privacidade.html">Política de Privacidade</a> e os <a class="text-link" href="termos.html">Termos de Uso</a> antes de compartilhar um backup. O arquivo baixado fica sob seus cuidados.</p>
         <p class="device-data-count" id="storedCount" role="status" aria-live="polite">Verificando escalas...</p>
 
         <section class="device-data-panel" aria-labelledby="backupTitle">
             <h2 id="backupTitle">Exportar backup</h2>
-            <p>Baixe o formato v2 para restaurar escalas e referências confirmadas. A opção v1 serve somente para o protótipo de widget e não inclui referências.</p>
-            <p id="backupScope"><strong>Este backup não inclui anotações nem ajustes feitos em dias individuais.</strong> Eles ficam só neste navegador. Guarde à parte os que você quer levar para outro aparelho.</p>
-            <button class="button primary" id="exportBackup" type="button" aria-describedby="backupScope">Baixar backup v2 com referências</button>
-            <button class="button quiet" id="exportWidgetBackup" type="button">Baixar JSON v1 para widget</button>
+            <p id="backupScope">O arquivo pode conter informações pessoais das suas anotações. Guarde em um lugar de confiança. O Escalou não envia esse arquivo a um servidor.</p>
+            <button class="button primary" id="exportBackup" type="button" aria-describedby="backupScope">Baixar backup completo</button>
+            <details>
+                <summary>Formato antigo do widget</summary>
+                <p>Use apenas com o widget antigo. Não inclui escala em uso, referências, ajustes ou anotações.</p>
+                <button class="button quiet" id="exportWidgetBackup" type="button">Baixar JSON v1 para widget antigo</button>
+            </details>
         </section>
 
         <section class="device-data-panel" aria-labelledby="importTitle">
             <h2 id="importTitle">Importar backup</h2>
-            <p>Escolha um backup deste Simulador (até 512 KB e 200 escalas). Primeiro mostramos a substituição; nada é gravado ao selecionar o arquivo.</p>
+            <p>Escolha um backup deste Simulador (até 512 KB e 200 escalas). Antes de substituir, mostramos o que muda. Faça um backup dos dados deste aparelho se quiser voltar atrás.</p>
             <label class="device-file-label" for="importFile">Arquivo JSON</label>
             <input id="importFile" type="file" accept=".json,application/json">
             <div class="device-import-preview" id="importPreview" hidden></div>

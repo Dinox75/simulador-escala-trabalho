@@ -52,9 +52,16 @@ public final class WidgetState {
     static final class Stored {
         final ScheduleEngine.Selection selection;
         final boolean adjusted;
-        Stored(ScheduleEngine.Selection selection, boolean adjusted) {
+        final List<LocalDate> adjustedDates;
+        Stored(ScheduleEngine.Selection selection, boolean adjusted, List<LocalDate> adjustedDates) {
             this.selection = selection;
             this.adjusted = adjusted;
+            this.adjustedDates = adjustedDates;
+        }
+        boolean affectsForecast(LocalDate today, int horizon) {
+            if (adjusted) return true;
+            LocalDate end = today.plusDays(horizon);
+            return adjustedDates.stream().anyMatch(date -> !date.isBefore(today) && date.isBefore(end));
         }
     }
 
@@ -77,7 +84,7 @@ public final class WidgetState {
             }
             return new Stored(new ScheduleEngine.Selection(scale,
                     LocalDate.parse(root.getString("start_date")),
-                    LocalTime.parse(root.getString("start_time"))), root.optBoolean("adjusted", false));
+                    LocalTime.parse(root.getString("start_time"))), root.optBoolean("adjusted", false), parseAdjustedDates(root.optJSONArray("adjusted_dates")));
         } catch (JSONException | RuntimeException error) {
             throw new IOException("Seleção salva inválida.", error);
         }
@@ -89,15 +96,35 @@ public final class WidgetState {
     }
 
     public static void write(Context context, ScheduleEngine.Selection selection) throws IOException {
-        write(context, selection, false);
+        write(context, selection, false, null);
+    }
+
+    private static List<LocalDate> parseAdjustedDates(JSONArray array) throws JSONException {
+        List<LocalDate> result = new ArrayList<>();
+        if (array == null) return result;
+        if (array.length() > 256) throw new JSONException("Limite de ajustes do widget.");
+        for (int i = 0; i < array.length(); i++) {
+            String date = array.getString(i);
+            if (!date.matches("[0-9]{4}-[0-9]{2}-[0-9]{2}")) throw new JSONException("Data inválida.");
+            result.add(LocalDate.parse(date));
+        }
+        return result;
     }
 
     static void write(Context context, ScheduleEngine.Selection selection, boolean adjusted) throws IOException {
+        write(context, selection, adjusted, null);
+    }
+
+    static void write(Context context, ScheduleEngine.Selection selection, boolean adjusted, JSONArray dates) throws IOException {
         JSONObject root = new JSONObject();
         JSONObject entry = new JSONObject();
         try {
             root.put("version", 1);
             root.put("adjusted", adjusted);
+            if (dates != null) {
+                parseAdjustedDates(dates);
+                root.put("adjusted_dates", dates);
+            }
             root.put("start_date", selection.startDate.toString());
             root.put("start_time", selection.startTime.toString());
             entry.put("nome", selection.scale.name);
