@@ -1,8 +1,12 @@
 from urllib.parse import quote
 
+import pytest
+from fastapi import HTTPException, Request
+from fastapi.routing import APIRoute
 from fastapi.testclient import TestClient
 
 from api.app import app
+from api.routes.escalas import router, validar_acesso_local
 
 
 client = TestClient(app)
@@ -367,3 +371,23 @@ def test_excluir_escala_inexistente_deve_retornar_404():
     data = response.json()
 
     assert data["detail"] == "Escala não encontrada."
+@pytest.mark.parametrize("path", ["/api/v1/escalas", "/api/v1/escalas/{nome}"])
+def test_leitura_exige_dependencia_de_acesso_local(path):
+    rota = next(
+        route for route in router.routes
+        if isinstance(route, APIRoute) and route.path == path and "GET" in route.methods
+    )
+    assert any(dep.dependency is validar_acesso_local for dep in rota.dependencies)
+
+
+def test_validador_rejeita_cliente_fora_do_loopback_sem_requisicao_de_rede():
+    pedido = Request({"type": "http", "client": ("192.0.2.10", 12345)})
+    with pytest.raises(HTTPException) as erro:
+        validar_acesso_local(pedido)
+    assert erro.value.status_code == 403
+
+
+@pytest.mark.parametrize("host", ["127.0.0.1", "::1"])
+def test_validador_permite_loopback(host):
+    pedido = Request({"type": "http", "client": (host, 12345)})
+    assert validar_acesso_local(pedido) is None
