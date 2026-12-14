@@ -2,7 +2,7 @@
 <h1 align="center">Escalou</h1>
 <p align="center"><strong>Hoje eu trabalho, folgo ou entro em qual turno?</strong><br>Organize sua escala, confira os próximos dias e descubra a próxima folga sem refazer a conta.</p>
 <p align="center">
-  <a href="https://dinox75.github.io/simulador-escala-trabalho/demo/simulador.html"><img alt="Abrir o Escalou no navegador" src="https://img.shields.io/badge/ABRIR_ESCALOU-WEB-9F7AEA?style=for-the-badge&amp;labelColor=1C1A35"></a>
+  <a href="https://dinox75.github.io/simulador-escala-trabalho/"><img alt="Visitar o site oficial do Escalou" src="https://img.shields.io/badge/VISITAR_ESCALOU-SITE_OFICIAL-9F7AEA?style=for-the-badge&amp;labelColor=1C1A35"></a>
   <a href="https://dinox75.github.io/simulador-escala-trabalho/#baixar"><img alt="Conhecer a beta fechada Android" src="https://img.shields.io/badge/ANDROID-BETA_FECHADA-75CFA9?style=for-the-badge&amp;labelColor=1C1A35"></a>
   <a href="./CHANGELOG.md"><img alt="Consultar evolução e versões" src="https://img.shields.io/badge/VER_A-EVOLU%C3%87%C3%83O-FFCB92?style=for-the-badge&amp;labelColor=1C1A35"></a>
 </p>
