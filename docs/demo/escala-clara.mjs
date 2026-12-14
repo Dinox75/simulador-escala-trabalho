@@ -6,10 +6,18 @@ let animated=false;
 function card(type,date,label,sub,tone,at=null){
  const button=panel.querySelector(`[data-plain-day="${type}"]`);
  button.querySelector("strong").textContent=label;
- button.querySelector("span").textContent=sub;
+ const day=button.querySelector("time");
+ day.textContent=date?shortDate(date):"";
+ if(date)day.dateTime=dateKey(date);else day.removeAttribute("datetime");
+ const note=button.querySelector(".quick-note");
+ note.textContent=sub;
+ note.hidden=!sub;
  button.dataset.tone=tone||"";
  button.disabled=!date;
  button.dataset.value=date?dateKey(date)+(at==null?"":"T"+clock(at)):"";
+}
+function cardTone(info){
+ return ({Manhã:"morning",Tarde:"afternoon",Noite:"night"})[info.label]||info.tone;
 }
 window.addEventListener("escalou:calendar-ready",({detail})=>{
  const {spec,scope,legacyScope}=detail;
@@ -18,17 +26,19 @@ window.addEventListener("escalou:calendar-ready",({detail})=>{
  const get=d=>storage.get(scope,dateKey(d),legacyScope);
  for(const [id,day] of [["today",now],["tomorrow",tomorrow]]){
   const info=dayInfo(core,spec,day,get(day));
-  card(id,day,info.label,`${shortDate(day)} · ${info.description}`,info.tone);
+  const description=["Horário não informado","Dia de trabalho","Dia de descanso"].includes(info.description)?"":info.description;
+  card(id,day,info.label,description,cardTone(info));
  }
  const next=findNextOff(core,spec,now,get);
  if(next){
-  const date=shortDate(next.date), hours=spec.type==="ciclo_horas";
-  card("off",next.date,date,next.at!==null?"A partir de "+clock(next.at):next.info.description,"off",
+  const hours=spec.type==="ciclo_horas";
+  const detail=next.at!==null?"A partir de "+clock(next.at):next.info.description==="Ajuste pessoal"?"Ajuste pessoal":"";
+  card("off",next.date,next.info.label==="Férias"?"Férias":"Folga",detail,"off",
     hours?(next.at??(next.info.offAt||0)):null);
  } else card("off",null,"Não encontrada","Confira se você adicionou folgas","");
  document.querySelector("#plain-notice").textContent=spec.type==="ciclo_horas"
   ?"No plantão, o calendário mostra a situação no horário escolhido. Toque no dia para ver os períodos."
-  :"Compare com a escala da empresa. Toque no mês para ajustar um dia ou escrever uma observação.";
+  :"Confira a escala oficial da empresa. Para ajustar um dia, abra a visão do mês.";
  panel.hidden=false;
  if(!animated && window.gsap && matchMedia("(prefers-reduced-motion: no-preference)").matches){
   animated=true; window.gsap.from(panel.querySelectorAll("button"),{y:8,opacity:.7,duration:.24,stagger:.045,clearProps:"transform,opacity"});
