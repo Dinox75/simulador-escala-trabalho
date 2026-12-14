@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 402" role="img" aria-labelledby="title desc">
+<title id="title">Pirâmide de qualidade do Escalou</title><desc id="desc">Base: cálculos e regras. Meio: integração e dados. Topo: jornadas reais no navegador e no Android.</desc>
+<rect width="760" height="402" rx="20" fill="#17192e"/>
+<g font-family="system-ui, sans-serif">
+<text x="30" y="39" font-size="22" font-weight="750" fill="#f5edff">Como o Escalou é testado</text>
+<g text-anchor="middle" font-weight="750" font-size="18" fill="#17192e">
+<path d="m200 69 67 94H133Z" fill="#c6a7ff"/><text x="200" y="146">03</text>
+<path d="M129 170h142l48 68H81Z" fill="#aebdff"/><text x="200" y="213">02</text>
+<path d="M77 245h246l53 76H23Z" fill="#9cdec9"/><text x="200" y="294">01</text>
+</g>
+<g text-anchor="start" fill="#f5edff">
+<path d="M274 138h106M320 207h60M372 285h18" stroke="#8076b1" stroke-dasharray="3 4"/>
+<text x="402" y="132" font-size="19" font-weight="750">Jornadas reais</text><text x="402" y="154" font-size="14" fill="#c9c3de">Navegador, restauração offline</text><text x="402" y="174" font-size="14" fill="#c9c3de">e aparelho Android.</text>
+<text x="402" y="211" font-size="19" font-weight="750">Integração e dados</text><text x="402" y="233" font-size="14" fill="#c9c3de">API, persistência, backup e widget.</text>
+<text x="402" y="288" font-size="19" font-weight="750">Cálculos e regras</text><text x="402" y="310" font-size="14" fill="#c9c3de">Virada do dia, turnos e folgas.</text>
+</g>
+<text x="30" y="367" fill="#afa8c8" font-size="13">As camadas representam tipos de teste, não proporções ou contagem de casos.</text>
+</g>
+</svg>
