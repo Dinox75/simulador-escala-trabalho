@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Consulte sua escala de trabalho em 3 dias, 7 dias ou no mês. Veja trabalho, folga, turnos e horários com a data de início fixa no seu dispositivo.">
     <meta name="robots" content="noindex,follow">
-    <title>Minha escala | Simulador de Escala de Trabalho</title>
+    <title>Meu calendário | Escalou</title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="experience.css">
     <link rel="stylesheet" href="orbita-theme.css">
@@ -13,7 +13,10 @@
     <link rel="stylesheet" href="calendar-orbita.css">
     <link rel="stylesheet" href="escala-clara.css">
     <link rel="stylesheet" href="scale-scenes.css?v=fotos1">
+    <link rel="stylesheet" href="minha-escala-entry.css">
     <script defer src="vendor/gsap.min.js"></script>
+    <script defer src="vendor/ScrollTrigger.min.js"></script>
+    <script type="module" src="minha-escala-entry.mjs"></script>
     <script defer src="calendar-core.js"></script>
     <script defer src="active-selection.js"></script>
     <script defer src="reference-core.js"></script>
@@ -40,8 +43,8 @@
         </a>
         <nav class="nav-links" id="navLinks" aria-label="Navegação principal">
             <a href="../">Voltar à capa</a>
-            <a href="simulador.html#consultar">Minha escala</a>
-            <a href="simulador.html#minhas-escalas">Minhas escalas</a>
+            <a href="simulador.html#consultar">Meu calendário</a>
+            <a href="simulador.html#minhas-escalas">Escalas salvas</a>
             <a href="mais.html">Mais</a>
         </nav>
         <div class="header-actions">
@@ -52,7 +55,7 @@
     <main class="workbench" id="topo">
         <span id="minhas-escalas" class="screen-anchor" aria-hidden="true"></span>
         <section class="workspace-heading">
-            <div><span class="mono-kicker" id="workspaceKicker">CONSULTA PESSOAL</span><h1 id="workspaceTitle">Minha escala</h1><p id="workspaceIntro">Configure uma escala para ver sua situação. Nenhuma data de início foi presumida.</p></div>
+            <div><span class="mono-kicker" id="workspaceKicker">CONSULTA PESSOAL</span><h1 id="workspaceTitle">Meu calendário</h1><p id="workspaceIntro">Veja seus turnos e sua próxima folga.</p></div>
         </section>
         <div class="planner-workspace" id="simulador">
             <aside class="planner-sidebar" aria-label="Configuração da escala">
@@ -64,13 +67,61 @@
                     <p id="guideDraftFeedback" class="form-feedback" role="status"></p>
                 </section>
                 <section class="control-section guide-panel" id="guideEntry">
-                    <h2>Veja quando você trabalha e folga</h2>
-                    <p id="activeScaleSummary" class="active-scale-summary"></p>
-                    <button class="button quiet full" id="guideView" type="button" hidden>Ver minha escala</button>
-                    <button class="button primary full" id="guideConfigure" type="button">Configurar uma escala</button>
-                    <button class="text-button" id="guideForget" type="button" hidden>Remover consulta guardada deste dispositivo</button>
-                    <p id="activeActionFeedback" class="form-feedback" role="status" aria-live="polite"></p>
-                    <p class="guide-help">Se você ainda não guardou uma consulta, escolha um modelo e informe quando o ciclo começou.</p>
+                    <div class="entry-hero" data-entry-scene="work">
+                        <div class="entry-hero-art" aria-hidden="true"></div>
+                        <div class="entry-story">
+                            <span class="entry-kicker"><span></span> SEU CALENDÁRIO DE TURNOS</span>
+                            <h2>Quando eu trabalho?<br><em>Quando eu folgo?</em></h2>
+                            <p class="entry-lead">Escolha como sua escala funciona. Informe uma data que você conhece e confira os próximos dias antes de salvar.</p>
+                            <p id="activeScaleSummary" class="active-scale-summary"></p>
+                            <div class="entry-actions">
+                                <button class="button quiet" id="guideView" type="button" hidden>Ver minha escala</button>
+                                <button class="button primary" id="guideConfigure" type="button">Configurar uma escala</button>
+                                <button class="button quiet" id="entryExplore" type="button">Testar exemplo</button>
+                            </div>
+                            <button class="text-button" id="guideForget" type="button" hidden>Remover consulta guardada deste dispositivo</button>
+                            <p id="activeActionFeedback" class="form-feedback" role="status" aria-live="polite"></p>
+                            <p class="entry-local">Sem cadastro · Salva neste navegador quando você confirmar</p>
+                        </div>
+                        <section class="entry-example" aria-labelledby="entry-example-title">
+                            <div class="entry-example-head">
+                                <span class="entry-sample-badge">EXEMPLO FICTÍCIO</span>
+                                <span class="entry-example-model">5×2</span>
+                            </div>
+                            <h3 id="entry-example-title" tabindex="-1">Uma semana, de relance</h3>
+                            <p>Toque em um dia e veja o que aparece.</p>
+                            <div class="entry-days" role="group" aria-label="Dias da semana de exemplo">
+                              <button type="button" aria-label="Segunda, dia 19, trabalho" aria-pressed="true" data-entry-day="0"><span>Seg</span><b>19</b><i></i></button>
+                              <button type="button" aria-label="Terça, dia 20, trabalho" aria-pressed="false" data-entry-day="1"><span>Ter</span><b>20</b><i></i></button>
+                              <button type="button" aria-label="Quarta, dia 21, trabalho" aria-pressed="false" data-entry-day="2"><span>Qua</span><b>21</b><i></i></button>
+                              <button type="button" aria-label="Quinta, dia 22, trabalho" aria-pressed="false" data-entry-day="3"><span>Qui</span><b>22</b><i></i></button>
+                              <button type="button" aria-label="Sexta, dia 23, trabalho" aria-pressed="false" data-entry-day="4"><span>Sex</span><b>23</b><i></i></button>
+                              <button type="button" aria-label="Sábado, dia 24, folga" aria-pressed="false" data-entry-day="5" data-off><span>Sáb</span><b>24</b><i></i></button>
+                              <button type="button" aria-label="Domingo, dia 25, folga" aria-pressed="false" data-entry-day="6" data-off><span>Dom</span><b>25</b><i></i></button>
+                            </div>
+                            <div class="entry-example-result" aria-live="polite">
+                                <span id="entryStatus">Trabalho</span><strong id="entryDate">Segunda, dia 19</strong>
+                            </div>
+                            <p class="entry-legend"><span>● Trabalho</span><span>● Folga</span> · 19 a 25 de outubro de 2026</p>
+                        </section>
+                    </div>
+                    <section class="entry-path" aria-labelledby="entry-path-title">
+                        <div class="entry-path-head"><div><span class="entry-kicker">ANTES DE COMEÇAR</span><h3 id="entry-path-title">Só três passos.</h3></div>
+                            <a href="#minhas-escalas">Procurar uma escala salva</a>
+                        </div>
+                        <div class="entry-chapters">
+                          <div class="entry-stage-wrap" aria-hidden="true"><div class="entry-stage">
+                            <div class="entry-stage-photo"></div><div class="entry-stage-photo"></div><div class="entry-stage-photo"></div>
+                            <div class="entry-stage-caption"><i></i><span>01 / 03</span></div>
+                          </div></div>
+                          <ol class="entry-step-grid">
+                            <li class="entry-step" data-chapter="0"><span class="entry-step-index" aria-hidden="true">01</span><div><h4>Escolha seu padrão</h4><p>Trabalha cinco dias, faz 12×36 ou muda de turno? Você não precisa saber o nome da escala.</p></div></li>
+                            <li class="entry-step" data-chapter="1"><span class="entry-step-index" aria-hidden="true">02</span><div><h4>Informe uma data conhecida</h4><p>Use um dia que você reconhece no seu ciclo. Em plantões por hora, informe também a hora de início.</p><div class="entry-date-clip" aria-hidden="true"></div></div></li>
+                            <li class="entry-step" data-chapter="2"><span class="entry-step-index" aria-hidden="true">03</span><div><h4>Confira antes de salvar</h4><p>Compare trabalho e folga com a sua escala oficial. Se não bater, volte e ajuste.</p></div></li>
+                          </ol>
+                        </div>
+                        <div class="entry-path-end"><a class="button quiet" href="#configurar">Configurar minha escala</a><a href="credits/fotos.html">Créditos de imagens</a></div>
+                    </section>
                 </section>
                 <section class="control-section guide-panel" id="guideModels" hidden>
                     <h2>Qual escala se parece com a sua?</h2>
@@ -84,7 +135,7 @@
                       </div>
                       <p class="scale-picker-hint">Deslize ou use as setas. Toque no cartão para começar.</p>
                     </div>
-                    <p class="guide-help">Já montou uma antes? Abra <a href="#minhas-escalas">Minhas escalas</a>.</p>
+                    <p class="guide-help">Já cadastrou uma antes? Abra <a href="#minhas-escalas">Escalas salvas</a>.</p>
                 </section>
                 <section class="control-section cycle-settings guide-panel" id="guideConfig" hidden>
                     <h2 id="guideSelectedModel">Configure sua escala</h2>
@@ -146,7 +197,7 @@
             </aside>
             <section class="calendar-workspace" aria-label="Resultado e calendário mensal">
                 <section id="plain-overview" class="plain-overview" aria-label="Sua escala de relance" hidden>
-                  <div class="plain-overview-heading"><div><span class="mono-kicker">DE RELANCE</span><h2>Seus próximos dias</h2></div><a class="text-link" href="#calendarHeading">Ver calendário</a></div>
+                  <div class="plain-overview-heading"><div><span class="mono-kicker">TRABALHO E FOLGA</span><h2>Seus próximos dias</h2><p class="entry-live-help">Toque em um cartão para conferir o dia e o horário no calendário.</p></div><div class="entry-overview-actions"><a class="text-link" href="#calendarHeading">Ver calendário</a><a class="text-link" href="#minhas-escalas">Trocar de escala</a></div></div>
                   <div class="plain-quick">
                    <button type="button" data-plain-day="today"><small>Hoje</small><strong></strong><span></span></button>
                    <button type="button" data-plain-day="tomorrow"><small>Amanhã</small><strong></strong><span></span></button>
@@ -208,37 +259,55 @@
             </section>
         </div>
         <section class="scales-screen" id="scalesScreen" aria-labelledby="workspaceTitle" hidden>
-            <div class="scales-active-panel">
-                <div><span class="mono-kicker">CONSULTA GUARDADA</span><h2>Em uso neste dispositivo</h2><p id="scalesActiveSummary" role="status" aria-live="polite">Nenhuma consulta guardada.</p></div>
-                <div class="scales-active-actions"><a class="button quiet" href="simulador.html#consultar">Voltar à consulta</a><button class="button quiet" id="scalesCorrectStart" type="button" hidden>Corrigir data de início</button></div>
-            </div>
+            <section class="scales-active-panel desk-active" aria-labelledby="desk-active-title">
+                <div class="desk-active-main">
+                    <span class="desk-kicker"><span aria-hidden="true"></span> NO MEU CALENDÁRIO</span>
+                    <h2 id="desk-active-title">Escala em uso</h2>
+                    <p id="scalesActiveSummary" role="status" aria-live="polite">Nenhuma escala em uso.</p>
+                </div>
+                <div class="scales-active-actions"><a class="button quiet" href="simulador.html#consultar">Abrir meu calendário</a><button class="button quiet" id="scalesCorrectStart" type="button" hidden>Corrigir data de início</button></div>
+            </section>
             <div class="scales-layout" id="savedScalesDisclosure">
-                <section class="scales-collection" aria-labelledby="savedScalesTitle">
-                    <div class="scales-section-heading"><h2 id="savedScalesTitle">Escalas cadastradas</h2><span class="saved-source-chip" id="savedScaleSourceShort">Neste navegador</span></div>
-                    <p class="saved-source-note" id="savedScaleSourceNotice" aria-live="polite"></p>
-                    <p class="saved-source-note">As escalas deste navegador não são sincronizadas. <a class="text-link" href="dados.html">Fazer backup dos dados</a></p>
+                <section class="scales-collection desk-collection" aria-labelledby="savedScalesTitle">
+                    <div class="scales-section-heading">
+                        <div><span class="desk-kicker">MINHA LISTA</span><h2 id="savedScalesTitle">Escalas cadastradas</h2></div>
+                        <span class="saved-source-chip" id="savedScaleSourceShort">Neste navegador</span>
+                    </div>
+                    <p class="desk-helper">Escolha <strong>Ver no calendário</strong> para conferir uma escala. Para trocar a que fica em uso, confirme em <strong>Salvar minha escala</strong> depois de conferir.</p>
                     <div class="saved-list" id="savedScalesList"></div>
-                    <button class="text-button" id="resetScalesButton" type="button">Atualizar lista da API local</button>
+                    <details class="desk-data"><summary>Armazenamento e backup</summary>
+                        <p class="saved-source-note" id="savedScaleSourceNotice" aria-live="polite"></p>
+                        <p class="saved-source-note">As escalas deste navegador não são sincronizadas. <a class="text-link" href="dados.html">Fazer backup dos dados</a></p>
+                        <button class="text-button" id="resetScalesButton" type="button">Atualizar lista da API local</button>
+                    </details>
                 </section>
-                <section class="scales-create" aria-labelledby="savedScaleFormTitle">
+                <aside class="desk-create-rail" aria-label="Opções de criação">
+                    <section class="desk-create-guide">
+                        <span class="desk-kicker">NOVA ESCALA</span><h2>Quer ajuda pra montar?</h2>
+                        <p>O guia parte de um padrão, como 5×2, 12×36 ou turno alternado, e mostra os próximos dias antes de você salvar no calendário.</p>
+                        <a class="button primary" href="simulador.html#configurar">Configurar com o guia</a>
+                    </section>
+                    <details class="scales-create desk-manual" id="deskManual">
+                        <summary><strong>Cadastrar na lista</strong><span>Dê um nome à escala para encontrá-la aqui depois.</span></summary>
                     <form class="saved-form" id="savedScaleForm">
-                        <h2 id="savedScaleFormTitle">Nova escala</h2>
+                        <h2 id="savedScaleFormTitle">Cadastrando uma escala</h2>
                         <label>Nome da escala<input id="savedName" type="text" placeholder="Ex.: Turno noturno A" required maxlength="80"></label>
-                        <label>Tipo<select id="savedType"><option value="ciclo_dias">Ciclo por dias</option><option value="ciclo_horas">Ciclo por horas</option><option value="turno_rotativo">Turno rotativo</option></select></label>
+                        <label>Tipo<select id="savedType"><option value="ciclo_dias">Ciclo por dias</option><option value="ciclo_horas">Plantão por horas</option><option value="turno_rotativo">Turno rotativo</option></select></label>
                         <p class="guide-help">Neste dia acontece o primeiro turno mostrado abaixo. A sequência se repete a partir dele. Confira a prévia antes de salvar.</p>
                         <div id="savedDynamicFields"></div>
                         <button class="button quiet full" id="previewSavedScale" type="button">Conferir próximos dias</button>
                         <div class="saved-reference-preview" id="savedReferencePreview" role="status" aria-live="polite"></div>
-                        <p class="form-feedback" id="savedScaleFeedback" aria-live="polite">Preencha os dados e salve a escala.</p>
-                        <button class="button primary full" id="savedScaleSubmitButton" data-save-scale-button type="submit" disabled>Confirmar e salvar escala</button>
+                        <p class="form-feedback" id="savedScaleFeedback" aria-live="polite">Preencha os dados e toque em Conferir próximos dias.</p>
+                        <button class="button primary full" id="savedScaleSubmitButton" data-save-scale-button type="submit" disabled>Confirmar e cadastrar</button>
                     </form>
-                </section>
+                    </details>
+                </aside>
             </div>
         </section>
     </main>
     <footer class="site-footer"><span>Simulador de Escala de Trabalho · demo v0.14.0</span><span>Sua escala pessoal fica neste navegador.</span><a class="text-link" href="credits/fotos.html">Créditos das fotos</a></footer>
     <dialog id="orbit-day-dialog" class="orbit-day-dialog" aria-labelledby="orbit-day-title">
-        <div class="day-dialog-head"><span>MINHA ESCALA</span><button type="button" class="day-close" aria-label="Fechar ações do dia">×</button></div>
+        <div class="day-dialog-head"><span>MEU CALENDÁRIO</span><button type="button" class="day-close" aria-label="Fechar ações do dia">×</button></div>
         <h2 id="orbit-day-title">Dia selecionado</h2>
         <p class="day-dialog-info"></p>
         <section class="day-menu" id="dayDraft" hidden aria-label="Rascunho do dia">
@@ -262,6 +331,4 @@
         <p class="day-dialog-feedback" role="alert"></p>
     </dialog>
 </body>
-</html>
-
 </html>
