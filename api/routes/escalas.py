@@ -283,7 +283,7 @@ def gerar_proximos_dias_escala_salva(
     return dias
 
 
-@router.get("/escalas")
+@router.get("/escalas", dependencies=[Depends(validar_acesso_local)])
 def listar_escalas_salvas(service=Depends(obter_service_por_requisicao)):
     escalas = service.listar_escalas()
 
@@ -347,7 +347,7 @@ def excluir_escala(nome: str, service=Depends(obter_service_por_requisicao)):
     }
 
 
-@router.get("/escalas/{nome}")
+@router.get("/escalas/{nome}", dependencies=[Depends(validar_acesso_local)])
 def buscar_escala_por_nome(nome: str, service=Depends(obter_service_por_requisicao)):
     escala = buscar_escala_salva_ou_404(nome, service)
 
