@@ -11,7 +11,7 @@ import sys
 import tempfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 
 import pytest
 
@@ -82,12 +82,16 @@ def test_every_demo_page_has_only_local_runtime_assets_in_precache() -> None:
         assert 'src="pwa.js"' in source
         for resource in re.findall(r'<script[^>]+src="([^"]+)"', source):
             assert not resource.startswith("http")
-            assert (DEMO / resource).is_file(), resource
-            assert resource in precached, resource
+            path = urlsplit(resource).path
+            assert not urlsplit(resource).netloc, resource
+            assert (DEMO / path).is_file(), resource
+            assert path in precached, resource
         for resource in re.findall(r'<link[^>]+(?:rel="stylesheet"|rel="manifest"|rel="icon"|rel="apple-touch-icon")[^>]+href="([^"]+)"', source):
             assert not resource.startswith("http")
-            assert (DEMO / resource).is_file(), resource
-            assert resource in precached, resource
+            path = urlsplit(resource).path
+            assert not urlsplit(resource).netloc, resource
+            assert (DEMO / path).is_file(), resource
+            assert path in precached, resource
     install = worker.split('self.addEventListener("install"', 1)[1].split('self.addEventListener("message"', 1)[0]
     assert "skipWaiting" not in install
     assert 'event.data?.type === "SKIP_WAITING"' in worker
