@@ -10,8 +10,8 @@ android {
         applicationId "br.com.simuladorescala.widget"
         minSdk 26
         targetSdk 36
-        versionCode 9
-        versionName "0.6.2-beta"
+        versionCode 10
+        versionName "0.6.3-beta"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -51,7 +51,7 @@ dependencies {
 // Bundle the same web UI; attach the native bridge only to the Android copy.
 def preparedAssets = layout.buildDirectory.dir("generated/escalouAssets")
 tasks.register("prepareEscalouAssets", Sync) {
-    inputs.property("layoutRevision", 3)
+    inputs.property("layoutRevision", 4)
     into(preparedAssets)
     from(rootProject.file("../docs")) {
         into("public")
@@ -62,6 +62,10 @@ tasks.register("prepareEscalouAssets", Sync) {
         filesMatching("demo/*.html") {
             filter { line -> line.contains('src="pwa.js"') ? "" : line }
         }
+        filesMatching(["demo/simulador.html", "demo/mais.html", "demo/comparador.html", "demo/relatorio.html"]) {
+            filter { line -> line == "</head>" ?
+                '<link rel="stylesheet" href="apk-motion.css"><script type="module" src="apk-motion.mjs"></script></head>' : line }
+        }
         filesMatching(["demo/simulador.html", "demo/dados.html"]) {
             filter { line -> line == "</head>" ?
                 '<script type="module" src="android-widget-bridge.mjs"></script></head>' : line }
@@ -70,6 +74,14 @@ tasks.register("prepareEscalouAssets", Sync) {
             filter { line -> line == "</body>" ?
                 '<p id="widget-sync-feedback" role="status"></p></body>' : line }
         }
+    }
+    from(rootProject.file("web/app-motion.css")) {
+        into("public/demo")
+        rename { "apk-motion.css" }
+    }
+    from(rootProject.file("web/app-motion.mjs")) {
+        into("public/demo")
+        rename { "apk-motion.mjs" }
     }
     from(rootProject.file("web/widget-bridge.mjs")) {
         into("public/demo")

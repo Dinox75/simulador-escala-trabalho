@@ -1,0 +1,41 @@
+.simulator-page[data-result-ready=false] #apk-week-art,#apk-week-art[hidden],.apk-liquid[hidden]{display:none}
+#apk-week-art{
+ position:relative;isolation:isolate;overflow:hidden;display:grid;align-items:end;min-height:154px;
+ margin:0 0 9px;padding:14px;border:1px solid var(--line);border-radius:14px;color:#fff;
+ --week-depth:0;--sky-top:#20365a;--sky-bottom:#556a93;--orb:#c0dcff;--terrain:#151f3a;
+ background:var(--sky-top);
+}
+#apk-week-art[data-tone=morning]{--sky-top:#2f4a7e;--sky-bottom:#ed9b73;--orb:#ffe7ab;--terrain:#263453}
+#apk-week-art[data-tone=afternoon]{--sky-top:#65374b;--sky-bottom:#d79a66;--orb:#ffdf9e;--terrain:#401d36}
+#apk-week-art[data-tone=night]{--sky-top:#15183c;--sky-bottom:#654b8a;--orb:#e4deff;--terrain:#232445}
+#apk-week-art:is([data-tone=off],[data-tone=vacation]){--sky-top:#153947;--sky-bottom:#57917d;--orb:#d2f7bb;--terrain:#183c3e}
+#apk-week-art[data-tone=neutral]{--sky-top:#33354c;--sky-bottom:#60667c;--orb:#c5cade;--terrain:#202134}
+.apk-week-artwork,.apk-week-sky,.apk-week-photo,.apk-week-horizon{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.apk-week-artwork{overflow:hidden;z-index:-1}
+.apk-week-sky{background:linear-gradient(128deg,var(--sky-top) 10%,var(--sky-bottom) 100%)}
+.apk-week-photo{
+ object-fit:cover;object-position:65% 50%;opacity:.92;
+ transform:translateY(calc(var(--week-depth)*13px)) scale(1.2);
+ mask-image:linear-gradient(90deg,transparent 9%,black 56%);
+}
+.apk-week-photo[hidden]{display:none}
+.apk-week-artwork::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#101326f4 7%,#10132680 49%,transparent 79%),linear-gradient(0deg,#090d1bd9,transparent 63%)}
+.apk-week-orbit{
+ position:absolute;z-index:1;right:14%;top:14%;width:43px;height:43px;border-radius:50%;
+ background:var(--orb);box-shadow:0 0 31px -5px var(--orb);opacity:.88;
+ transform:translateY(calc(var(--week-depth)*-17px))
+}
+[data-tone=night] .apk-week-orbit{background:transparent;box-shadow:-10px 6px 0 0 var(--orb);width:36px;height:36px}
+[data-tone=neutral] .apk-week-orbit{display:none}
+.apk-week-horizon{color:var(--terrain);opacity:.42;transform:translateY(calc(var(--week-depth)*-5px)) scale(1.1)}
+.apk-week-caption{isolation:isolate;display:grid;gap:3px;max-width:85%;text-shadow:0 1px 6px #090d1b}
+.apk-week-date{font-weight:650;font-size:.83rem;text-transform:capitalize}
+.apk-week-status{font-size:clamp(1.53rem,6vw,2.1rem);line-height:1.02;letter-spacing:-.035em;font-weight:810}
+.apk-week-context{font-size:.77rem;line-height:1.2}
+.app-navigation.apk-has-liquid{isolation:isolate}
+.app-navigation.apk-has-liquid a{position:relative;z-index:1}
+.app-navigation.apk-has-liquid a[aria-current=page]{background:transparent;color:var(--work-ink)}
+.apk-liquid{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none;z-index:0;fill:var(--work-bg)}
+@media(prefers-reduced-motion:reduce){.apk-week-photo,.apk-week-orbit,.apk-week-horizon{transform:none}}
+
+@media(max-width:460px){.simulator-page .orbital-active .calendar-grid[data-view="7"] .calendar-day>small{font-size:clamp(.54rem,2.4vw,.68rem);overflow-wrap:normal;word-break:normal}}
