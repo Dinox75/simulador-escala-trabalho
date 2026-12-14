@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 410" role="img" aria-labelledby="title desc">
+  <title id="title">Escalou</title>
+  <desc id="desc">Sua escala de trabalho de relance. Uma órbita conecta o sol, a lua e a folga ao cartão da semana.</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#11122b"/><stop offset=".55" stop-color="#25204e"/><stop offset="1" stop-color="#10162b"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#7e61d6" stop-opacity=".61"/><stop offset="1" stop-color="#7e61d6" stop-opacity="0"/></radialGradient>
+    <linearGradient id="card" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#2e2854"/><stop offset="1" stop-color="#171b37"/></linearGradient>
+    <linearGradient id="word" x2="1" y2="0" gradientUnits="objectBoundingBox"><stop stop-color="#fff"/><stop offset="1" stop-color="#dac7ff"/></linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#a997ea" stroke-opacity=".085"/></pattern>
+    <clipPath id="frame"><rect width="1280" height="410" rx="28"/></clipPath>
+    <style>
+      .ui{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+      .mono{font-family:ui-monospace,Consolas,monospace}
+      .calendar{animation:lift .9s ease-out both;transform-origin:930px 190px}
+      .point1,.point2,.point3{transform-origin:945px 215px;animation:sweep 2.3s cubic-bezier(.2,.8,.2,1) both}
+      .point2{animation-delay:.12s}.point3{animation-delay:.23s}
+      @keyframes lift{from{transform:translateY(15px) scale(.98);opacity:.7}to{transform:none;opacity:1}}
+      @keyframes sweep{from{transform:rotate(-22deg);opacity:.48}to{transform:rotate(0);opacity:1}}
+      @media(prefers-reduced-motion:reduce){.calendar,.point1,.point2,.point3{animation:none}}
+    </style>
+  </defs>
+  <g clip-path="url(#frame)">
+    <path fill="url(#bg)" d="M0 0h1280v410H0z"/>
+    <path fill="url(#grid)" d="M0 0h1280v410H0z"/>
+    <ellipse cx="920" cy="196" rx="420" ry="260" fill="url(#glow)"/>
+    <path d="M0 380c213-74 344-17 490-36 213-28 372-98 546-20 90 42 146 40 244 15v71H0Z" fill="#171934" opacity=".83"/>
+   <path d="M0 388c232-57 361-27 523-41 212-18 382 60 757 23" fill="none" stroke="#a895ff" stroke-opacity=".21" stroke-width="2"/>
+    <g fill="none" stroke="#ad9af0" opacity=".59">
+      <ellipse cx="945" cy="215" rx="214" ry="103" transform="rotate(-18 945 215)" stroke-width="1.5"/>
+      <ellipse cx="945" cy="215" rx="264" ry="132" transform="rotate(-18 945 215)" stroke-dasharray="3 9" stroke-width="1.5"/>
+    </g>
+    <g class="point1"><circle cx="756" cy="183" r="29" fill="#463553" stroke="#ecb67a"/><circle cx="756" cy="183" r="10" fill="#ffd49a"/><path d="M756 166v-5m0 44v-5m17-17h5m-44 0h5" stroke="#ffd49a" stroke-width="2.5" stroke-linecap="round"/></g>
+    <g class="point2"><circle cx="1133" cy="119" r="33" fill="#322b5d" stroke="#baabfa"/><path d="M1134 103a17 17 0 1 0 15 21 16 16 0 0 1-15-21Z" fill="#e7dfff"/><circle cx="1147" cy="105" r="2.5" fill="#d9cfff"/></g>
+    <g class="point3"><circle cx="1065" cy="328" r="28" fill="#233f4d" stroke="#79d1b0"/><path d="m1065 316 12 12-12 12-12-12Z" fill="none" stroke="#abdcc0" stroke-width="2"/></g>
+    <g class="calendar ui">
+      <rect x="798" y="143" width="289" height="138" rx="19" fill="url(#card)" stroke="#ad9bf6" stroke-width="2"/>
+      <text x="821" y="177" fill="#e9dfff" font-size="18" font-weight="750">Minha escala</text>
+      <path d="M821 191h243" stroke="#5e5486"/>
+      <g font-size="12" font-weight="760" text-anchor="middle">
+        <rect x="821" y="205" width="69" height="55" rx="9" fill="#59404d"/>
+        <text x="855" y="228" fill="#ffe0b3">SEG</text><text x="855" y="246" fill="#ffe0b3">TARDE</text>
+        <rect x="905" y="205" width="69" height="55" rx="9" fill="#46396b"/>
+        <text x="939" y="228" fill="#eadfff">TER</text><text x="939" y="246" fill="#eadfff">NOITE</text>
+        <rect x="991" y="205" width="73" height="55" rx="9" fill="#254453"/>
+        <text x="1027" y="228" fill="#c9f5d9">SEX</text><text x="1027" y="246" fill="#c9f5d9">FOLGA</text>
+      </g>
+    </g>
+    <g class="ui">
+      <rect x="65" y="60" width="39" height="39" rx="12" fill="#3a2f69" stroke="#a68cf6"/>
+      <path d="M76 78h17m-14-4v-3m11 3v-3m-13 4h15v12H77Z" fill="none" stroke="#e4d6ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <text class="mono" x="120" y="85" fill="#d9c9ff" font-size="15" font-weight="700" letter-spacing="4">TRABALHO · TURNOS · FOLGAS</text>
+      <text x="61" y="219" fill="url(#word)" font-size="110" font-weight="820" letter-spacing="-6">Escalou</text>
+      <text x="66" y="265" fill="#f0ebff" font-size="25" font-weight="660">Sua escala de trabalho de relance.</text>
+      <rect x="66" y="297" width="367" height="35" rx="17.5" fill="#39335e" stroke="#8275b5"/>
+      <text class="mono" x="86" y="319" fill="#f0e7ff" font-size="13" font-weight="700" letter-spacing="1">WEB OFFLINE · ANDROID · WIDGET</text>
+    </g>
+  </g>
+  <rect x="1" y="1" width="1278" height="408" rx="27" fill="none" stroke="#7b6aaa" stroke-opacity=".72" stroke-width="2"/>
+</svg>
