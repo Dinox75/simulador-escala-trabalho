@@ -42,22 +42,26 @@
         <span class="mono-kicker">ARMAZENAMENTO LOCAL</span>
         <h1>Dados neste dispositivo</h1>
         <p>As escalas salvas <strong>neste navegador</strong> ficam neste dispositivo. Elas não são sincronizadas. Limpar os dados do navegador ou desinstalar a PWA pode apagá-las; guarde um backup antes.</p>
-        <p>O backup v2 guarda as escalas deste navegador e as referências de início confirmadas neste dispositivo, inclusive as usadas com modelos e escalas da API local. Cada referência leva nome, tipo e parâmetros para ser associada à configuração certa; o arquivo não copia o catálogo completo da API nem a consulta ativa. Ao importar, mostramos o efeito sobre as referências e a consulta guardada antes de substituir. Backups v1 continuam aceitos; se uma escala antiga não tiver referência, será preciso informá-la uma vez.</p>
-        <p>O <strong>protótipo de widget Android</strong> ainda lê o formato v1. Use o botão de exportação compatível e informe a mesma data de início manualmente no Android. Ele não acessa automaticamente os dados do Chrome.</p>
+        <p>O backup completo v3 guarda as escalas salvas, as referências deste dispositivo, a escala em uso e os ajustes e anotações feitos por dia. Não inclui o catálogo inteiro da API local nem sincroniza com uma conta.</p>
+        <p>Para abrir o arquivo em outro aparelho, use uma versão que aceite v3. Em uma versão antiga, o v2 leva apenas as escalas salvas e suas referências.</p>
         <p>Leia a <a class="text-link" href="privacidade.html">Política de Privacidade</a> e os <a class="text-link" href="termos.html">Termos de Uso</a> antes de compartilhar um backup. O arquivo baixado fica sob seus cuidados.</p>
         <p class="device-data-count" id="storedCount" role="status" aria-live="polite">Verificando escalas...</p>
 
         <section class="device-data-panel" aria-labelledby="backupTitle">
             <h2 id="backupTitle">Exportar backup</h2>
-            <p>Baixe o formato v2 para restaurar escalas e referências confirmadas. A opção v1 serve somente para o protótipo de widget e não inclui referências.</p>
-            <p id="backupScope"><strong>Este backup não inclui anotações nem ajustes feitos em dias individuais.</strong> Eles ficam só neste navegador. Guarde à parte os que você quer levar para outro aparelho.</p>
-            <button class="button primary" id="exportBackup" type="button" aria-describedby="backupScope">Baixar backup v2 com referências</button>
-            <button class="button quiet" id="exportWidgetBackup" type="button">Baixar JSON v1 para widget</button>
+            <p id="backupScope">Guarde uma cópia fora deste aparelho. O arquivo pode conter informações pessoais das suas anotações.</p>
+            <button class="button primary" id="exportBackup" type="button" aria-describedby="backupScope">Baixar backup completo v3</button>
+            <details>
+                <summary>Formatos para versões antigas</summary>
+                <p>O v2 não inclui a escala em uso, nem ajustes ou anotações. O v1 para widget também não inclui referências de início.</p>
+                <button class="button quiet" id="exportCompatBackup" type="button">Baixar backup v2 compatível</button>
+                <button class="button quiet" id="exportWidgetBackup" type="button">Baixar JSON v1 para widget</button>
+            </details>
         </section>
 
         <section class="device-data-panel" aria-labelledby="importTitle">
             <h2 id="importTitle">Importar backup</h2>
-            <p>Escolha um backup deste Simulador (até 512 KB e 200 escalas). Primeiro mostramos a substituição; nada é gravado ao selecionar o arquivo.</p>
+            <p>Escolha um backup do Escalou v1, v2 ou v3 (até 512 KB e 200 escalas). Primeiro mostramos a substituição; nada é gravado ao selecionar o arquivo.</p>
             <label class="device-file-label" for="importFile">Arquivo JSON</label>
             <input id="importFile" type="file" accept=".json,application/json">
             <div class="device-import-preview" id="importPreview" hidden></div>

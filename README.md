@@ -38,6 +38,7 @@ O calendário pessoal também tem ajustes e observações por dia, comparação 
 
 A agenda pessoal é local. A inscrição, o e-mail, a confirmação e o download da beta são um fluxo separado. Entrar na beta não sincroniza os turnos.
 
+- **Site/PWA:** backup v3 com escala em uso, referências, ajustes e anotações. A importação aceita v1/v2/v3. Para a beta pública Android antiga, exporte o v2 (somente escalas salvas e referências).
 - **Beta Android liberada:** calendário e widget com a versão distribuída no site.
 - **Em validação privada (0.6.1 a 0.6.3):** backup v3 da escala em uso, referência, ajustes e anotações; calendário móvel revisto; cenas por turno e transições de menu no APK. Essas versões privadas **não** substituem a distribuída pelo site.
 - **Antes de trocar de aparelho, limpar dados ou desinstalar:** exporte um backup. Os formatos antigos não levam todos os dados do calendário.
