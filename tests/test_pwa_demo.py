@@ -115,3 +115,19 @@ def test_backup_core_accepts_valid_scales_and_rejects_bad_data_in_chrome() -> No
     assert result.returncode == 0, result.stderr[-2000:]
     error = re.search(r'data-test-error="([^"]+)"', result.stdout)
     assert "PASS 20:" in result.stdout, html.unescape(error.group(1)) if error else result.stdout[-2000:]
+
+
+def test_calendar_entry_keeps_existing_destinations_and_local_media() -> None:
+    page = (DEMO / "simulador.html").read_text(encoding="utf-8")
+    home = (DEMO.parent / "index.html").read_text(encoding="utf-8")
+    worker = (DEMO / "sw.js").read_text(encoding="utf-8")
+    assert 'href="demo/simulador.html#configurar"' in home
+    assert 'href="simulador.html#consultar">Meu calendário</a>' in page
+    assert 'href="simulador.html#minhas-escalas">Escalas salvas</a>' in page
+    assert 'href="beta/?destino=android"' in home
+    assert len(re.findall(r'data-entry-day="[0-6]"', page)) == 7
+    assert len(re.findall(r'data-chapter="[0-2]"', page)) == 3
+    for asset in ("scale-art/rotating.webp", "scale-art/hours.webp",
+                  "scale-art/alternative.webp", "scale-art/entry-date.gif"):
+        assert f'"{asset}"' in worker and (DEMO / asset).is_file()
+    assert (DEMO / "scale-art/entry-date.gif").read_bytes().startswith(b"GIF89a")

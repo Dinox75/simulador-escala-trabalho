@@ -567,7 +567,7 @@ function showActiveSummary() {
     const record = state.guide.active;
     summary.textContent = record
         ? `Guardada neste dispositivo: ${record.scale.nome} · início confirmado em ${record.scale.tipo === TIPO_CICLO_HORAS ? formatDateTime(parseDateTimeInput(record.start)) : formatDate(parseDateInput(record.start))}. Você pode corrigir esses dados.`
-        : "Nenhuma consulta guardada ainda. Seus cadastros antigos continuam em Minhas escalas.";
+        : "Nenhuma escala em uso neste navegador.";
     const viewButton = $("#guideView");
     const configureButton = $("#guideConfigure");
     viewButton.hidden = !record;
@@ -579,7 +579,7 @@ function showActiveSummary() {
     const scalesSummary = $("#scalesActiveSummary");
     if (scalesSummary) scalesSummary.textContent = record
         ? `${record.scale.nome} · início em ${record.scale.tipo === TIPO_CICLO_HORAS ? formatDateTime(parseDateTimeInput(record.start)) : formatDate(parseDateInput(record.start))} · ${record.source === "api" ? "definição da API local" : "dados neste navegador"}.`
-        : "Nenhuma consulta em uso. Cadastre ou aplique uma escala abaixo.";
+        : "Nenhuma escala em uso. Abra uma escala da lista ou use o guia.";
     if ($("#scalesCorrectStart")) $("#scalesCorrectStart").hidden = !record;
     if (elements.savedScalesList) renderSavedScales();
     updateSimulatorHeading();
@@ -591,18 +591,18 @@ function updateSimulatorHeading() {
     if (!heading || !intro) return;
     if (window.location.hash === "#minhas-escalas") {
         $("#workspaceKicker").textContent = "ESCALAS E REFERÊNCIAS";
-        heading.textContent = "Minhas escalas";
-        intro.textContent = "Veja o que está em uso, corrija a data de início ou cadastre uma escala.";
+        heading.textContent = "Escalas salvas";
+        intro.textContent = "Cadastre suas escalas e escolha qual quer conferir no calendário.";
     } else if (window.location.hash === "#configurar") {
         $("#workspaceKicker").textContent = "CONFIGURAÇÃO PESSOAL";
         heading.textContent = "Configure sua escala";
         intro.textContent = "Escolha o que mais se parece com seus dias. Depois, confira as datas antes de salvar.";
     } else {
         $("#workspaceKicker").textContent = "CONSULTA PESSOAL";
-        heading.textContent = "Minha escala";
+        heading.textContent = "Meu calendário";
         intro.textContent = state.guide.active
             ? "Sua situação atual e o calendário estão prontos para consulta."
-            : "Configure uma escala para ver sua situação. Nenhuma data de início foi presumida.";
+            : "Veja seus dias de trabalho e sua próxima folga.";
     }
 }
 
@@ -630,7 +630,7 @@ function clearActiveSelection() {
 
 function forgetConfirmedSelection() {
     if (!state.guide.active) return;
-    if (!window.confirm("Remover a consulta guardada deste dispositivo? Os cadastros em Minhas escalas permanecerão.")) return;
+    if (!window.confirm("Remover a consulta guardada deste dispositivo? Os cadastros em Escalas salvas permanecerão.")) return;
     try {
         clearActiveSelection();
         $("#activeActionFeedback").textContent = "Consulta guardada removida. Seus cadastros permanecem disponíveis.";
@@ -2144,7 +2144,7 @@ function renderSavedScales() {
     }
 
     if (!Array.isArray(state.savedScales) || state.savedScales.length === 0) {
-        elements.savedScalesList.innerHTML = `<p class="turn-empty">Nenhuma escala salva em ${state.savedScaleSource === "api" ? "API local" : "neste navegador"}. Cadastre uma escala no formulário acima.</p>`;
+        elements.savedScalesList.innerHTML = `<div class="desk-empty"><span aria-hidden="true">+</span><div><strong>Nenhum cadastro nesta lista</strong><p>Um calendário em uso pode existir mesmo com a lista vazia. Para guardar uma escala com nome, use “Cadastrar na lista”.</p></div></div>`;
         return;
     }
 
@@ -2164,11 +2164,11 @@ function renderSavedScales() {
                     <strong>${escapeHtml(scale.nome)}</strong>
                     <small>${escapeHtml(getTypeName(scale.tipo))} · ${escapeHtml(getScaleSummary(scale))}</small>
                     <small>${escapeHtml(startLabel)}</small>
-                    ${inUse ? '<small>Consulta em uso neste dispositivo</small>' : ''}
+                    ${inUse ? '<small class="desk-in-use">Em uso no calendário</small>' : ''}
                 </div>
                 <div class="saved-item-actions">
-                    <button class="tiny-button" type="button" data-apply-scale="${index}">Aplicar</button>
-                    <button class="tiny-button" type="button" data-delete-scale="${index}">Excluir</button>
+                    <button class="tiny-button" type="button" data-apply-scale="${index}">Ver no calendário</button>
+                    <button class="tiny-button" type="button" data-delete-scale="${index}" aria-label="Excluir ${escapeHtml(scale.nome)}">Excluir</button>
                 </div>
             </div>
         `; })
@@ -3968,8 +3968,14 @@ const MODEL_DETAILS = {
     }
 };
 
+function currentAppPage() {
+    if (hasSimulator()) return "simulador.html";
+    if (window.location.pathname.endsWith("/")) return "index.html";
+    const path = window.location.pathname.split("/").filter(Boolean).pop() || "index";
+    return ["index", "simulador", "comparador", "relatorio", "mais"].includes(path) ? path + ".html" : path;
+}
 function configureActiveNavigation() {
-    const currentPage = window.location.pathname.split("/").pop() || "index.html";
+    const currentPage = currentAppPage();
 
     $$(".nav-links a").forEach((link) => {
         const [linkPage, linkHash] = link.getAttribute("href").split("#");
@@ -3990,15 +3996,15 @@ function configureActiveNavigation() {
 }
 
 function mountAppNavigation() {
-    const page = window.location.pathname.split("/").pop();
+    const page = currentAppPage();
     if (!["simulador.html", "comparador.html", "relatorio.html", "mais.html"].includes(page)) return;
     if (document.querySelector(".app-navigation")) return;
     const navigation = document.createElement("nav");
     navigation.className = "app-navigation";
     navigation.setAttribute("aria-label", "Navegação do aplicativo");
     for (const [href, label, section] of [
-        ["simulador.html#consultar", "Início", "home"],
-        ["simulador.html#minhas-escalas", "Minhas escalas", "scales"],
+        ["simulador.html#consultar", "Calendário", "home"],
+        ["simulador.html#minhas-escalas", "Escalas salvas", "scales"],
         ["mais.html", "Mais", "more"]
     ]) {
         const link = document.createElement("a");

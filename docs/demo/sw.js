@@ -1,6 +1,6 @@
 /* Bump this name whenever a cached page or asset changes. Keep each shell complete. */
 const CACHE_PREFIX = "simulador-demo-shell-";
-const CACHE_NAME = `${CACHE_PREFIX}pwa-18`;
+const CACHE_NAME = `${CACHE_PREFIX}pwa-21-telas`;
 const SHELL = [
     "./", "index.html", "simulador.html", "comparador.html", "relatorio.html",
     "dados.html", "mais.html", "modelos.html", "documentacao.html", "sobre.html",
@@ -13,9 +13,9 @@ const SHELL = [
     "icons/icon-maskable-v2-192.png", "icons/icon-maskable-v2-512.png",
     "icons/icon-v5-192.png", "icons/icon-v5-512.png",
     "icons/icon-maskable-v5-192.png", "icons/icon-maskable-v5-512.png",
-    "vendor/lucide-0.468.0.min.js", "vendor/gsap.min.js",
+    "vendor/lucide-0.468.0.min.js", "vendor/gsap.min.js", "vendor/ScrollTrigger.min.js", "minha-escala-entry.css", "minha-escala-entry.mjs",
     "calendar-orbita.css", "ajuda.html", "ajuda.css", "ajuda.mjs", "ajuda-core.mjs",
-    "ajuda-media/modelos.webp", "ajuda-media/consulta.webp", "interruption-drafts.js", "day-actions.mjs", "day-store.mjs", "more-motion.css", "more-motion.mjs", "escala-clara.css", "escala-clara.mjs", "escala-clara-core.mjs", "scale-scenes.css", "scale-scenes.mjs", "credits/fotos.html", "scale-art/rotating.webp", "scale-art/admin.webp", "scale-art/hours.webp", "scale-art/alternative.webp", "scale-art/options.webp"
+    "ajuda-media/modelos.webp", "ajuda-media/consulta.webp", "interruption-drafts.js", "day-actions.mjs", "day-store.mjs", "more-motion.css", "more-motion.mjs", "escala-clara.css", "escala-clara.mjs", "escala-clara-core.mjs", "scale-scenes.css", "scale-scenes.mjs", "credits/fotos.html", "scale-art/rotating.webp", "scale-art/admin.webp", "scale-art/hours.webp", "scale-art/alternative.webp", "scale-art/options.webp", "scale-art/entry-date.gif"
 ];
 const shellUrls = new Set(SHELL.map((file) => new URL(file, self.registration.scope).href));
 
